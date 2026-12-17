@@ -23,7 +23,7 @@
     }
   </style>
 
-  <!-- 核心程式置頂載入 + 全域直連函式，確保每個按鈕點擊必有反應 -->
+  <!-- 核心程式置頂載入 + 全域直連函式 -->
   <script>
     window.DEFAULT_GAS_URL = 'https://script.google.com/macros/s/AKfycbx_iR_C4OcNzGLv-mVQ8I_7QL3uW4a9dh79Jir2b48B_JT6GgI890WzSw6ko5fO3JXF/exec';
 
@@ -83,6 +83,12 @@
     function esc(s) {
       return String(s == null ? '' : s)
         .replace(/&/g, '&').replace(/</g, '<').replace(/>/g, '>').replace(/"/g, '"');
+    }
+
+    function getTodayDateStr() {
+      var now = new Date();
+      var pad = function (n) { return String(n).padStart(2, '0'); };
+      return now.getFullYear() + '/' + pad(now.getMonth() + 1) + '/' + pad(now.getDate());
     }
 
     function notify(msg, type) {
@@ -175,7 +181,7 @@
         .replace(/[\\/:*?"<>|]/g, '').replace(/\s+/g, '_');
     }
 
-    // 任何欄位變動時即時更新字數、摘要、引導問題與 Prompt
+    // 任何欄位變動時即時更新字數、摘要、引導問題與「含班級座號姓名表頭」的 Prompt
     window.onAnyFieldChange = function () {
       var sel = getSelection();
       if ($('topicHintText')) $('topicHintText').textContent = sel.topicObj.hint;
@@ -210,6 +216,12 @@
       }
       if ($('summaryGradeSubject')) $('summaryGradeSubject').textContent = sel.gradeLabel + ' · ' + sel.subject;
 
+      // 更新步驟 3 表頭預覽提示條
+      var headerPreview = $('promptHeaderPreview');
+      if (headerPreview) {
+        headerPreview.textContent = (cls || '（未填班級）') + ' ｜ 座號：' + (seat || '（未填座號）') + ' ｜ 姓名：' + (name || '（未填姓名）');
+      }
+
       if ($('summaryAiScore')) {
         if (window.APP_STATE.latestEval && window.APP_STATE.lastEvalNotes === notes.trim()) {
           $('summaryAiScore').textContent = window.APP_STATE.latestEval.score + ' 分';
@@ -220,25 +232,35 @@
 
       if ($('suggestedFilenameText')) $('suggestedFilenameText').textContent = buildFilename();
 
-      // 更新 Prompt
+      // 組合帶入「班級、座號、姓名、科目、日期」完整學習單表頭的 Prompt
       var custom = ($('customTitleInput') && $('customTitleInput').value.trim()) || '';
+      var docTitle = custom ? (sel.subject + ' — ' + sel.topic + '（' + custom + '）') : (sel.subject + ' — ' + sel.topic);
       var tone = ($('promptToneSelect') && $('promptToneSelect').value) || '誠懇反思';
       var len = ($('promptLengthSelect') && $('promptLengthSelect').value) || '約 350–500 字';
+      var displayCls = cls || '＿＿＿＿班';
+      var displaySeat = seat || '＿＿號';
+      var displayName = name || '＿＿＿＿';
+      var todayStr = getTodayDateStr();
+
       var promptText = [
-        '你是一位熟悉台灣國小「' + sel.gradeLabel + '」課程的溫暖教學助教。請根據我親手寫的課堂重點，幫我整理成一篇結構清楚、語句通順的「' + sel.subject + ' — ' + sel.topic + '」作業草稿。',
+        '你是一位熟悉台灣國小「' + sel.gradeLabel + '」課程的溫暖教學助教。請根據我親手寫的課堂重點，幫我整理成一份「可直接繳交的完整作業／學習單內容」。',
         '',
-        '【課程資訊】',
-        '- 年段：' + sel.gradeLabel,
-        '- 科目：' + sel.subject,
-        '- 作業類型：' + sel.topic + (custom ? '（單元：' + custom + '）' : ''),
+        '【重要！請在回覆內容的最開頭，完整印出以下作業表頭資訊（請勿省略）】',
+        '========================================',
+        '作業標題：' + docTitle,
+        '年段科目：' + sel.gradeLabel + ' ｜ ' + sel.subject + '（' + sel.topic + '）',
+        '學生資料：班級：' + displayCls + ' ｜ 座號：' + displaySeat + ' ｜ 姓名：' + displayName,
+        '填寫日期：' + todayStr,
+        '========================================',
         '',
-        '【我親手寫的課堂想法（請務必保留我的原意，不要捏造沒發生的事）】',
+        '【我親手寫的課堂想法（請務必保留我的原意與真實經驗，不要捏造沒發生的事）】',
         notes.trim() || '（尚未填寫，請先引導我填入課堂收穫與遇到的困難）',
         '',
-        '【格式要求】',
-        '1. 語氣：' + tone + '，用詞符合「' + sel.gradeLabel + '」學生的自然口吻。',
-        '2. 字數：' + len + '，加上清楚的段落小標。',
-        '3. 文末附上 2 點「交件前自我檢查提醒」，方便我檢查後存成檔案交到 Google Classroom。'
+        '【正文排版與寫作要求】',
+        '1. 請直接從上方「作業表頭」開始輸出整份學習單內容，不要加多餘的開場白寒暄，讓我能一次完整複製繳交。',
+        '2. 語氣：' + tone + '，用詞符合「' + sel.gradeLabel + '」學生的自然口吻（在內文中自然以第一人稱「我」撰寫）。',
+        '3. 正文字數：' + len + '，並加上清楚的段落小標（例如：一、本堂課的學習收穫、二、遇到的挑戰與突破、三、下一步學習計畫）。',
+        '4. 在整份文件最下方分隔線後，簡短附上 2 點「交件前自我檢查提醒」。'
       ].join('\n');
 
       if ($('generatedPromptTextarea')) $('generatedPromptTextarea').value = promptText;
@@ -340,7 +362,6 @@
         '</div>';
     }
 
-    // 按鈕：立即檢查我的想法分數與建議
     window.runEvaluateClick = async function () {
       var raw = ($('promptNotesInput') && $('promptNotesInput').value.trim()) || '';
       var sel = getSelection();
@@ -405,27 +426,57 @@
       }
     }
 
+    function checkStudentInfoBeforeCopy() {
+      var cls = ($('studentClass') && $('studentClass').value.trim()) || '';
+      var seat = ($('studentSeatNo') && $('studentSeatNo').value.trim()) || '';
+      var name = ($('studentName') && $('studentName').value.trim()) || '';
+      if (!cls || !seat || !name) {
+        notify('提醒：步驟 1 的「班級、座號、姓名」尚未填齊，先填好再複製就能自動帶入作業表頭喔！', 'warning');
+      }
+    }
+
     window.copyPromptOnly = function () {
       window.onAnyFieldChange();
-      copyStr($('generatedPromptTextarea').value, '📋 已複製 Prompt 指令！');
+      checkStudentInfoBeforeCopy();
+      copyStr($('generatedPromptTextarea').value, '📋 已複製含「班級座號姓名」的完整 Prompt！');
     };
 
     window.copyAndOpenGemini = function () {
       window.onAnyFieldChange();
-      copyStr($('generatedPromptTextarea').value, '🚀 已複製 Prompt，正在開啟 Gemini...');
-      if ($('copyStatusBadge')) $('copyStatusBadge').textContent = '✓ 已複製指令！請在新開啟的 Gemini 視窗按 Ctrl+V 貼上';
+      checkStudentInfoBeforeCopy();
+      copyStr($('generatedPromptTextarea').value, '🚀 已複製含學生資料的 Prompt，正在開啟 Gemini...');
+      if ($('copyStatusBadge')) $('copyStatusBadge').textContent = '✓ 已複製（含班級、座號、姓名表頭要求）！請在 Gemini 視窗按 Ctrl+V 貼上';
       window.open('https://gemini.google.com/app', '_blank');
     };
 
+    // 「去除對話純存檔」指令也自動帶入學生目前的班級、座號、姓名與科目
     window.copyCleanFormatCmd = function () {
-      var cmd = '請幫我把剛剛的草稿整理成「可直接複製存成作業文件」的乾淨格式：\n1. 加上清楚的作業標題與段落小標，移除多餘的對話寒暄。\n2. 保留我原本寫的真實想法，語氣符合我的年級程度。\n3. 最後列出 2 點提醒我自己檢查的地方。';
-      copyStr(cmd, '📄 已複製「去除對話純存檔」指令！');
+      var sel = getSelection();
+      var cls = ($('studentClass') && $('studentClass').value.trim()) || '＿＿＿＿班';
+      var seat = ($('studentSeatNo') && $('studentSeatNo').value.trim()) || '＿＿號';
+      var name = ($('studentName') && $('studentName').value.trim()) || '＿＿＿＿';
+      var custom = ($('customTitleInput') && $('customTitleInput').value.trim()) || '';
+      var docTitle = custom ? (sel.subject + ' — ' + sel.topic + '（' + custom + '）') : (sel.subject + ' — ' + sel.topic);
+
+      var cmd = [
+        '請幫我把剛剛的草稿整理成「可直接複製存成正式學習單／作業檔案」的乾淨格式，要求如下：',
+        '1. 移除所有對話寒暄與自我檢查清單，只輸出正式作業內容。',
+        '2. 文件最上方必須保留並排版好我的作業表頭：',
+        '   - 作業標題：' + docTitle,
+        '   - 年段科目：' + sel.gradeLabel + ' ｜ ' + sel.subject,
+        '   - 班級：' + cls + ' ｜ 座號：' + seat + ' ｜ 姓名：' + name,
+        '   - 日期：' + getTodayDateStr(),
+        '3. 保留清楚的段落小標與我原本的真實想法，讓我能一次完整複製繳交。'
+      ].join('\n');
+
+      copyStr(cmd, '📄 已複製「含班級座號姓名表頭」的純存檔整理指令！');
     };
 
     window.copySuggestedName = function () {
       copyStr(buildFilename(), '已複製檔名：' + buildFilename());
     };
 
+    // 下載作業檔：若 AI 回應中已經包含班級座號姓名表頭，就不重複疊加表頭，確保整份學習單乾淨完整
     window.downloadHomeworkFile = function (ext) {
       var sel = getSelection();
       var cls = ($('studentClass') && $('studentClass').value.trim()) || '未填班級';
@@ -435,20 +486,36 @@
       var extNotes = extractPureText($('promptNotesInput').value);
       var aiDraft = ($('contentTextarea') && $('contentTextarea').value.trim()) || '';
 
-      var body = [
-        title,
-        '年級：' + sel.gradeLabel + '｜科目：' + sel.subject + '｜類型：' + sel.topic,
-        '學生：' + cls + ' ' + seat + ' ' + name,
-        '時間：' + new Date().toLocaleString('zh-TW'),
+      // 判斷貼回來的 Gemini 完稿是否已經帶有表頭資訊
+      var alreadyHasHeader = aiDraft && (
+        (aiDraft.indexOf('班級：') !== -1 && aiDraft.indexOf('姓名：') !== -1) ||
+        (name !== '未填姓名' && aiDraft.slice(0, 220).indexOf(name) !== -1 && aiDraft.slice(0, 220).indexOf(cls) !== -1)
+      );
+
+      var headerLines = [
         '==================================================',
-        aiDraft ? aiDraft : ('【我的課堂想法】\n' + (extNotes.pure || extNotes.raw || '（尚未填寫）')),
-        (aiDraft && extNotes.pure) ? ('\n--------------------------------------------------\n【附錄：學生原始自寫重點（評分基準）】\n' + extNotes.pure) : ''
-      ].filter(Boolean).join('\n\n');
+        '作業標題：' + title,
+        '年段科目：' + sel.gradeLabel + ' ｜ ' + sel.subject + '（' + sel.topic + '）',
+        '學生資料：班級：' + cls + ' ｜ 座號：' + seat + ' ｜ 姓名：' + name,
+        '繳交日期：' + getTodayDateStr(),
+        '=================================================='
+      ].join('\n');
+
+      var mainContent = aiDraft
+        ? (alreadyHasHeader ? aiDraft : (headerLines + '\n\n' + aiDraft))
+        : (headerLines + '\n\n【我的課堂想法】\n' + (extNotes.pure || extNotes.raw || '（尚未填寫）'));
+
+      var body = [
+        mainContent,
+        (aiDraft && extNotes.pure)
+          ? ('\n--------------------------------------------------\n【附錄：學生原始自寫重點（評分基準）】\n' + extNotes.pure)
+          : ''
+      ].filter(Boolean).join('\n');
 
       var fname = buildFilename();
       var blob, mime;
       if (ext === 'doc') {
-        var html = '<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="utf-8"></head><body style="font-family:\'Microsoft JhengHei\',sans-serif;line-height:1.7;font-size:12pt;"><pre style="white-space:pre-wrap;font-family:inherit;">' + esc(body) + '</pre></body></html>';
+        var html = '<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="utf-8"></head><body style="font-family:\'Microsoft JhengHei\',sans-serif;line-height:1.75;font-size:12pt;"><pre style="white-space:pre-wrap;font-family:inherit;">' + esc(body) + '</pre></body></html>';
         mime = 'application/msword;charset=utf-8';
         blob = new Blob([html], { type: mime });
       } else {
@@ -463,7 +530,7 @@
       a.click();
       document.body.removeChild(a);
       URL.revokeObjectURL(url);
-      notify('已下載 ' + fname + '.' + ext, 'success');
+      notify('已下載完整作業檔：' + fname + '.' + ext, 'success');
     };
 
     // 推送成績至 GAS
@@ -619,7 +686,6 @@
       notify('已清空作業內容', 'info');
     };
 
-    // 分頁切換與紀錄管理
     window.switchMainTab = function (tab) {
       var isSub = (tab === 'submit');
       $('submitSection').classList.toggle('hidden', !isSub);
@@ -649,7 +715,7 @@
         box.innerHTML = '<div class="rounded-xl border border-dashed border-stone-300 bg-stone-50 p-8 text-center text-sm text-stone-500">目前尚無繳交紀錄。</div>';
         return;
       }
-      box.innerHTML = list.map(function (r, idx) {
+      box.innerHTML = list.map(function (r) {
         return '<div class="rounded-xl border border-stone-200 bg-white p-4 space-y-2">' +
           '<div class="flex flex-wrap items-center justify-between gap-2">' +
             '<div class="flex items-center gap-1.5 flex-wrap">' +
@@ -732,7 +798,7 @@
         </div>
         <div class="min-w-0">
           <h1 class="text-base sm:text-lg font-bold text-stone-900 truncate">跨科目交作業與課堂自述平台</h1>
-          <p class="text-[11px] text-stone-500 hidden sm:block">一二年級 · 三四年級 · 五六年級｜由上到下直覺完成自述與 AI 協作</p>
+          <p class="text-[11px] text-stone-500 hidden sm:block">一二年級 · 三四年級 · 五六年級｜AI 回應自動帶入班級座號姓名表頭</p>
         </div>
       </div>
 
@@ -756,7 +822,7 @@
       <div class="bg-gradient-to-r from-amber-900 to-stone-800 text-amber-50 rounded-2xl p-5 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
           <div class="text-xs font-semibold text-amber-200">由上到下依序完成即可交件</div>
-          <h2 class="text-sm sm:text-base font-bold mt-0.5">① 基本資料與選課 → ② 寫下自己的想法(計分) → ③ Gemini 擴寫 → ④ 下載與送出</h2>
+          <h2 class="text-sm sm:text-base font-bold mt-0.5">① 基本資料與選課 → ② 寫下自己的想法(計分) → ③ Gemini 產出含姓名學習單 → ④ 下載與送出</h2>
         </div>
         <button type="button" onclick="resetAllFields()" class="self-start sm:self-center px-3.5 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-semibold border border-white/20 cursor-pointer shrink-0">
           重設內容
@@ -771,7 +837,7 @@
               <span class="w-7 h-7 rounded-full bg-orange-700 text-white text-xs font-bold flex items-center justify-center">1</span>
               <h3 class="text-base sm:text-lg font-bold text-stone-900">填寫學生資料與選擇作業科目</h3>
             </div>
-            <span class="text-xs text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 rounded-full font-medium">自動記憶</span>
+            <span class="text-xs text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 rounded-full font-medium">自動記憶並帶入學習單表頭</span>
           </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
@@ -856,7 +922,6 @@
             </ul>
           </div>
 
-          <!-- 直接內建於 HTML 的快速開頭標籤按鈕 -->
           <div class="space-y-2">
             <div class="flex items-center justify-between">
               <span class="text-xs font-semibold text-stone-500">快速開頭標籤（可點選輔助，計分時會自動扣除此標籤字數）：</span>
@@ -892,14 +957,20 @@
           </div>
         </div>
 
-        <!-- STEP 3：複製 Prompt 前往 Gemini -->
+        <!-- STEP 3：複製 Prompt 前往 Gemini（明確標示將自動帶入班級座號姓名表頭） -->
         <div class="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-stone-200 space-y-4">
           <div class="flex items-center gap-2.5 border-b border-stone-100 pb-3">
             <span class="w-7 h-7 rounded-full bg-orange-700 text-white text-xs font-bold flex items-center justify-center">3</span>
             <div>
-              <h3 class="text-base sm:text-lg font-bold text-stone-900">一鍵複製 Prompt 前往 Gemini 整理文章</h3>
-              <p class="text-xs text-stone-500">系統已把你的想法打包成指令，複製後貼到 Gemini 就能幫你排版擴寫</p>
+              <h3 class="text-base sm:text-lg font-bold text-stone-900">一鍵複製 Prompt 前往 Gemini 產出完整學習單</h3>
+              <p class="text-xs text-stone-500">指令已自動寫入你的「班級、座號、姓名、科目與日期」，AI 回應時會直接附在文件開頭！</p>
             </div>
+          </div>
+
+          <!-- 即時預覽將帶入 AI 文件的表頭資訊 -->
+          <div class="rounded-xl bg-emerald-50/80 border border-emerald-200 px-3.5 py-2.5 text-xs flex flex-wrap items-center justify-between gap-2">
+            <span class="font-bold text-emerald-900">📌 將自動帶入 AI 文件開頭的學生表頭：</span>
+            <span id="promptHeaderPreview" class="font-semibold text-emerald-800">（未填班級） ｜ 座號：（未填座號） ｜ 姓名：（未填姓名）</span>
           </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
@@ -923,11 +994,11 @@
 
           <details class="rounded-xl border border-stone-200 bg-stone-50 px-4 py-2.5">
             <summary class="text-xs font-bold text-stone-700 cursor-pointer flex items-center justify-between">
-              <span>展開檢視／手動微調自動生成的 Prompt 指令</span>
+              <span>展開檢視／手動微調自動生成的 Prompt 指令（已含學習單表頭要求）</span>
               <span class="text-orange-700">▼</span>
             </summary>
             <div class="pt-3 pb-1">
-              <textarea id="generatedPromptTextarea" rows="6" class="w-full rounded-xl border border-stone-300 bg-stone-900 text-stone-100 p-3.5 text-xs leading-relaxed">你是一位熟悉台灣國小「三四年級」課程的溫暖教學助教。請根據我親手寫的課堂重點，幫我整理成一篇結構清楚、語句通順的「國語 — 課堂自述」作業草稿。</textarea>
+              <textarea id="generatedPromptTextarea" rows="8" class="w-full rounded-xl border border-stone-300 bg-stone-900 text-stone-100 p-3.5 text-xs leading-relaxed"></textarea>
             </div>
           </details>
 
@@ -939,10 +1010,10 @@
               📋 僅複製 Prompt
             </button>
             <button type="button" onclick="copyCleanFormatCmd()" class="px-3.5 py-2.5 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-950 border border-amber-300 text-xs font-semibold cursor-pointer">
-              📄 複製「去除對話純存檔」指令
+              📄 複製「保留表頭・去除對話純存檔」指令
             </button>
           </div>
-          <p id="copyStatusBadge" class="text-xs text-stone-500">開啟 Gemini 後，在對話框按 Ctrl+V（或長按貼上）即可產出草稿。</p>
+          <p id="copyStatusBadge" class="text-xs text-stone-500">開啟 Gemini 後，在對話框按 Ctrl+V（或長按貼上），AI 就會產出帶好班級、座號、姓名的完整學習單。</p>
         </div>
 
         <!-- STEP 4：貼回完稿下載 -->
@@ -951,23 +1022,23 @@
             <span class="w-7 h-7 rounded-full bg-stone-700 text-white text-xs font-bold flex items-center justify-center">4</span>
             <div>
               <div class="flex items-center gap-2 flex-wrap">
-                <h3 class="text-base sm:text-lg font-bold text-stone-900">貼回 Gemini 完稿並下載作業檔</h3>
+                <h3 class="text-base sm:text-lg font-bold text-stone-900">貼回 Gemini 完稿並下載完整作業檔</h3>
                 <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-stone-100 text-stone-600">選填 · 列為 AI 內容不計分</span>
               </div>
-              <p class="text-xs text-stone-500">把 Gemini 整理好的文章貼在這裡，即可一鍵轉成 Word 作業檔下載</p>
+              <p class="text-xs text-stone-500">把 Gemini 產出（已含班級座號姓名表頭）的整篇內容貼在這裡，即可一鍵下載 Word 檔繳交</p>
             </div>
           </div>
 
-          <textarea id="contentTextarea" rows="4" placeholder="（選填）把從 Gemini 複製回來的完整文章貼在這裡，點下方按鈕即可下載 .doc 作業檔..." class="w-full rounded-xl border border-stone-300 bg-stone-50 focus:bg-white p-3.5 text-sm leading-relaxed"></textarea>
+          <textarea id="contentTextarea" rows="5" placeholder="（選填）把從 Gemini 複製回來的整份作業（含開頭的班級、座號、姓名）貼在這裡，點下方按鈕即可下載 .doc 作業檔..." class="w-full rounded-xl border border-stone-300 bg-stone-50 focus:bg-white p-3.5 text-sm leading-relaxed"></textarea>
 
           <div class="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-stone-50 border border-stone-200 px-3.5 py-3">
             <div class="text-xs text-stone-600 flex items-center gap-1.5 flex-wrap">
-              <span>建議檔名：</span>
+              <span>自動檔名：</span>
               <code id="suggestedFilenameText" class="px-2 py-0.5 rounded bg-white border border-stone-200 text-orange-800 font-semibold">班級_座號_姓名_國語_課堂自述</code>
               <button type="button" onclick="copySuggestedName()" class="text-orange-700 hover:underline font-semibold cursor-pointer ml-1">複製檔名</button>
             </div>
             <div class="flex flex-wrap items-center gap-2">
-              <button type="button" onclick="downloadHomeworkFile('doc')" class="px-3.5 py-2 rounded-xl bg-blue-700 hover:bg-blue-800 text-white text-xs font-semibold cursor-pointer">📥 下載 Word 檔 (.doc)</button>
+              <button type="button" onclick="downloadHomeworkFile('doc')" class="px-3.5 py-2 rounded-xl bg-blue-700 hover:bg-blue-800 text-white text-xs font-semibold cursor-pointer">📥 下載完整學習單 (.doc)</button>
               <button type="button" onclick="downloadHomeworkFile('txt')" class="px-3 py-2 rounded-xl bg-white hover:bg-stone-100 text-stone-700 border border-stone-300 text-xs font-semibold cursor-pointer">下載純文字 (.txt)</button>
             </div>
           </div>
