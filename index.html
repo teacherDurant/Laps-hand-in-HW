@@ -11,26 +11,28 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['"Noto Sans TC"', '"Inter"', 'system-ui', 'sans-serif'],
-          },
-          colors: {
-            brand: {
-              50: '#fff7ed',
-              100: '#ffedd5',
-              200: '#fed7aa',
-              600: '#c2410c',
-              700: '#9a3412',
-              800: '#7c2d12',
-              900: '#431407',
+    if (window.tailwind) {
+      tailwind.config = {
+        theme: {
+          extend: {
+            fontFamily: {
+              sans: ['"Noto Sans TC"', '"Inter"', 'system-ui', 'sans-serif'],
+            },
+            colors: {
+              brand: {
+                50: '#fff7ed',
+                100: '#ffedd5',
+                200: '#fed7aa',
+                600: '#c2410c',
+                700: '#9a3412',
+                800: '#7c2d12',
+                900: '#431407',
+              }
             }
           }
         }
-      }
-    };
+      };
+    }
   </script>
   <style>
     body {
@@ -38,19 +40,18 @@
       color: #1c1917;
       -webkit-font-smoothing: antialiased;
     }
-    /* 確保下拉選單在各瀏覽器不會爆框或文字重疊 */
-    select.clean-select {
-      -webkit-appearance: none;
-      -moz-appearance: none;
-      appearance: none;
-      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%2357534e' stroke-width='2'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' d='M19 9l-7 7-7-7'/%3E%3C/svg%3E");
-      background-repeat: no-repeat;
-      background-position: right 0.85rem center;
-      background-size: 1rem 1rem;
-      padding-right: 2.5rem;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-      overflow: hidden;
+    /* 使用最穩定的原生 select，確保文字清晰且點擊正常展開 */
+    select.native-select {
+      background-color: #fffbeb;
+      color: #1c1917;
+      font-weight: 600;
+      line-height: 1.5;
+      min-height: 44px;
+    }
+    select.native-select option {
+      background-color: #ffffff;
+      color: #1c1917;
+      font-weight: 500;
     }
     .custom-scrollbar::-webkit-scrollbar {
       width: 6px;
@@ -78,7 +79,7 @@
         </div>
         <div class="min-w-0">
           <h1 class="text-base sm:text-lg font-bold text-stone-900 truncate">跨科目交作業與課堂自述平台</h1>
-          <p class="text-[11px] text-stone-500 hidden sm:block">一二年級 · 三四年級 · 五六年級｜直覺五步驟完成自述與 AI 協作</p>
+          <p class="text-[11px] text-stone-500 hidden sm:block">一二年級 · 三四年級 · 五六年級｜由上到下直覺完成自述與 AI 協作</p>
         </div>
       </div>
 
@@ -96,7 +97,7 @@
           class="flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition text-stone-600 hover:text-stone-900 cursor-pointer"
         >
           <span>繳交紀錄</span>
-          <span id="recordsBadge" class="px-1.5 py-0.2 text-xs font-bold rounded-full bg-brand-100 text-brand-800">0</span>
+          <span id="recordsBadge" class="px-1.5 py-0.5 text-xs font-bold rounded-full bg-brand-100 text-brand-800">0</span>
         </button>
       </nav>
     </div>
@@ -137,7 +138,7 @@
             </span>
           </div>
 
-          <!-- 學生資料（三欄橫排，手機自動單欄） -->
+          <!-- 學生資料 -->
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
             <div class="min-w-0">
               <label for="studentClass" class="block text-xs font-bold text-stone-700 mb-1">
@@ -177,7 +178,7 @@
             </div>
           </div>
 
-          <!-- 三層聯動下拉選單（修正爆框問題：min-w-0 + clean-select + 精簡選項） -->
+          <!-- 三層聯動下拉選單（HTML 內直接預載預設選項，確保絕不空白，切換年級時由 JS 即時聯動） -->
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5 pt-1">
             <div class="min-w-0 space-y-1">
               <label for="gradeSelect" class="block text-xs font-bold text-stone-700">
@@ -186,8 +187,12 @@
               <select
                 id="gradeSelect"
                 required
-                class="clean-select block w-full rounded-xl border border-stone-300 bg-amber-50/50 hover:bg-white focus:bg-white px-3.5 py-2.5 text-sm font-semibold text-stone-800 focus:outline-none focus:ring-2 focus:ring-brand-600 cursor-pointer"
-              ></select>
+                class="native-select block w-full rounded-xl border border-stone-300 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-600 cursor-pointer"
+              >
+                <option value="grade-1-2">一二年級</option>
+                <option value="grade-3-4" selected>三四年級</option>
+                <option value="grade-5-6">五六年級</option>
+              </select>
             </div>
 
             <div class="min-w-0 space-y-1">
@@ -197,8 +202,16 @@
               <select
                 id="subjectSelect"
                 required
-                class="clean-select block w-full rounded-xl border border-stone-300 bg-amber-50/50 hover:bg-white focus:bg-white px-3.5 py-2.5 text-sm font-semibold text-stone-800 focus:outline-none focus:ring-2 focus:ring-brand-600 cursor-pointer"
-              ></select>
+                class="native-select block w-full rounded-xl border border-stone-300 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-600 cursor-pointer"
+              >
+                <option value="國語" selected>國語</option>
+                <option value="數學">數學</option>
+                <option value="自然">自然</option>
+                <option value="社會">社會</option>
+                <option value="英文">英文</option>
+                <option value="資訊">資訊</option>
+                <option value="藝術">藝術</option>
+              </select>
             </div>
 
             <div class="min-w-0 space-y-1">
@@ -208,14 +221,19 @@
               <select
                 id="topicSelect"
                 required
-                class="clean-select block w-full rounded-xl border border-stone-300 bg-amber-50/50 hover:bg-white focus:bg-white px-3.5 py-2.5 text-sm font-semibold text-stone-800 focus:outline-none focus:ring-2 focus:ring-brand-600 cursor-pointer"
-              ></select>
+                class="native-select block w-full rounded-xl border border-stone-300 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-600 cursor-pointer"
+              >
+                <option value="課堂自述" selected>課堂自述</option>
+                <option value="重點筆記整理">重點筆記整理</option>
+                <option value="觀察與實驗心得">觀察與實驗心得</option>
+                <option value="口頭分享準備">口頭分享準備</option>
+              </select>
             </div>
           </div>
 
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 rounded-xl bg-stone-50 border border-stone-200/80 px-3.5 py-2.5 text-xs text-stone-600">
-            <span id="topicHintText">請選擇年級、科目與作業類型</span>
-            <span id="selectionSummaryPill" class="font-bold text-brand-700 shrink-0">-</span>
+            <span id="topicHintText">整理本堂課的核心收穫、卡關的地方與下次改進方法</span>
+            <span id="selectionSummaryPill" class="font-bold text-brand-700 shrink-0">三四年級 · 國語 · 課堂自述</span>
           </div>
 
           <!-- 選填單元名稱 -->
@@ -237,13 +255,11 @@
           <div class="flex flex-wrap items-center justify-between gap-2 border-b border-amber-100 pb-3">
             <div class="flex items-center gap-2.5">
               <span class="w-7 h-7 rounded-full bg-brand-600 text-white text-xs font-bold flex items-center justify-center shrink-0">2</span>
-              <div>
-                <div class="flex items-center gap-2 flex-wrap">
-                  <h3 class="text-base sm:text-lg font-bold text-stone-900">寫下你的課堂想法</h3>
-                  <span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-emerald-100 text-emerald-900 border border-emerald-300">
-                    ★ 學生親手撰寫 · 唯一評分基準
-                  </span>
-                </div>
+              <div class="flex items-center gap-2 flex-wrap">
+                <h3 class="text-base sm:text-lg font-bold text-stone-900">寫下你的課堂想法</h3>
+                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-emerald-100 text-emerald-900 border border-emerald-300">
+                  ★ 學生親手撰寫 · 唯一評分基準
+                </span>
               </div>
             </div>
             <span id="pureStudentCountBadge" class="text-xs font-extrabold px-3 py-1 rounded-full bg-amber-100 text-brand-800">
@@ -251,13 +267,17 @@
             </span>
           </div>
 
-          <!-- 三個簡明思考引導提示（不塞冗長範本按鈕） -->
+          <!-- 三個簡明思考引導提示 -->
           <div class="rounded-xl bg-amber-50/80 border border-amber-200/80 p-3.5 space-y-1.5">
             <div class="text-xs font-bold text-brand-800">💡 不知道怎麼開頭？試著用自己的話回答這 3 點：</div>
-            <ul id="thinkingPromptsList" class="text-xs text-stone-700 space-y-1 list-disc pl-4"></ul>
+            <ul id="thinkingPromptsList" class="text-xs text-stone-700 space-y-1 list-disc pl-4">
+              <li>今天上課時，我學會或聽懂了什麼重點？</li>
+              <li>練習或討論時，哪一個部分讓我覺得有點卡住或有挑戰？</li>
+              <li>下次上課或回家後，我打算怎麼練習或改進？</li>
+            </ul>
           </div>
 
-          <!-- 輔助狀態標籤（明確標示不計字數） -->
+          <!-- 輔助狀態標籤 -->
           <div class="space-y-1.5">
             <div class="flex items-center justify-between">
               <span class="text-xs font-semibold text-stone-500">快速開頭標籤（可點選輔助，系統計分時會自動扣除此標籤字數）：</span>
@@ -283,7 +303,7 @@
             ></textarea>
           </div>
 
-          <!-- 立即評分按鈕與評分結果區（緊接在學生輸入框正下方，回饋最直覺） -->
+          <!-- 立即評分按鈕與評分結果區 -->
           <div class="space-y-3 pt-1">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <button
@@ -312,13 +332,13 @@
             </div>
           </div>
 
-          <!-- 語氣與字數選單（精簡文字防爆框） -->
+          <!-- 語氣與字數選單 -->
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
             <div class="min-w-0 space-y-1">
               <label for="promptToneSelect" class="block text-xs font-bold text-stone-700">文章語氣</label>
               <select
                 id="promptToneSelect"
-                class="clean-select block w-full rounded-xl border border-stone-300 bg-stone-50 hover:bg-white focus:bg-white px-3.5 py-2.5 text-sm text-stone-800 focus:outline-none focus:ring-2 focus:ring-brand-600 cursor-pointer"
+                class="native-select block w-full rounded-xl border border-stone-300 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-600 cursor-pointer"
               >
                 <option value="誠懇反思" selected>誠懇反思（貼近真實學習心情）</option>
                 <option value="條理清晰">條理清晰（段落分明好讀）</option>
@@ -330,7 +350,7 @@
               <label for="promptLengthSelect" class="block text-xs font-bold text-stone-700">建議擴寫字數</label>
               <select
                 id="promptLengthSelect"
-                class="clean-select block w-full rounded-xl border border-stone-300 bg-stone-50 hover:bg-white focus:bg-white px-3.5 py-2.5 text-sm text-stone-800 focus:outline-none focus:ring-2 focus:ring-brand-600 cursor-pointer"
+                class="native-select block w-full rounded-xl border border-stone-300 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-600 cursor-pointer"
               >
                 <option value="約 150–250 字">約 150–250 字（低年級／精簡）</option>
                 <option value="約 350–500 字" selected>約 350–500 字（中年級／適中）</option>
@@ -339,11 +359,10 @@
             </div>
           </div>
 
-          <!-- 可收合檢視的 Prompt 預覽（避免黑底大框佔據過長版面，仍可隨時展開微調） -->
           <details class="group rounded-xl border border-stone-200 bg-stone-50/70 px-4 py-2.5">
             <summary class="text-xs font-bold text-stone-700 cursor-pointer select-none flex items-center justify-between">
               <span>展開檢視／手動微調自動生成的 Prompt 指令</span>
-              <span class="text-brand-700 group-open:rotate-180 transition-transform">▼</span>
+              <span class="text-brand-700">▼</span>
             </summary>
             <div class="pt-3 pb-1">
               <textarea
@@ -382,7 +401,7 @@
           </p>
         </div>
 
-        <!-- ==================== STEP 4：貼回文章下載作業檔（選填，精簡乾淨） ==================== -->
+        <!-- ==================== STEP 4：貼回文章下載作業檔（選填） ==================== -->
         <div class="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-stone-200/90 space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-2 border-b border-stone-100 pb-3">
             <div class="flex items-center gap-2.5">
@@ -409,7 +428,7 @@
           <div class="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-stone-50 border border-stone-200 px-3.5 py-3">
             <div class="text-xs text-stone-600 flex items-center gap-1.5 flex-wrap">
               <span>自動命名檔名：</span>
-              <code id="suggestedFilenameText" class="px-2 py-0.5 rounded bg-white border border-stone-200 text-brand-800 font-semibold">-</code>
+              <code id="suggestedFilenameText" class="px-2 py-0.5 rounded bg-white border border-stone-200 text-brand-800 font-semibold">班級_座號_姓名_國語_課堂自述</code>
               <button
                 id="copyFilenameBtn"
                 type="button"
@@ -456,7 +475,7 @@
             </div>
             <div class="rounded-xl bg-stone-50 border border-stone-200/80 p-3">
               <div class="text-stone-400">年級 / 科目</div>
-              <div id="summaryGradeSubject" class="font-bold text-stone-800 mt-0.5 truncate">-</div>
+              <div id="summaryGradeSubject" class="font-bold text-stone-800 mt-0.5 truncate">三四年級 · 國語</div>
             </div>
             <div class="rounded-xl bg-stone-50 border border-stone-200/80 p-3">
               <div class="text-stone-400">學生純自寫字數</div>
@@ -487,7 +506,7 @@
           </div>
         </div>
 
-        <!-- 送出成功憑證（送出後顯示於最下方） -->
+        <!-- 送出成功憑證 -->
         <div id="receiptCard" class="hidden rounded-2xl p-5 bg-emerald-50 border-2 border-emerald-300 space-y-3">
           <div class="flex items-center justify-between gap-2">
             <span class="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-900 bg-emerald-200/80 px-3 py-1 rounded-full">
@@ -539,7 +558,7 @@
           </div>
         </div>
 
-        <!-- 教師進階設定（收合在紀錄頁，不干擾學生填寫頁） -->
+        <!-- 教師進階設定 -->
         <details class="rounded-xl border border-amber-200 bg-amber-50/60 p-3.5">
           <summary class="text-xs font-bold text-brand-800 cursor-pointer select-none flex items-center justify-between">
             <span>⚙️ 教師端設定：GAS 試算表串接網址與選填 Gemini API Key</span>
@@ -649,20 +668,31 @@
           </div>
         </details>
 
-        <!-- 篩選列（使用 clean-select 防爆框） -->
+        <!-- 篩選列（HTML 內直接預載選項） -->
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <select
             id="filterGrade"
-            class="clean-select block w-full rounded-xl border border-stone-300 bg-stone-50 px-3.5 py-2.5 text-sm text-stone-800 focus:outline-none focus:ring-2 focus:ring-brand-600 cursor-pointer"
+            class="native-select block w-full rounded-xl border border-stone-300 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-600 cursor-pointer"
           >
             <option value="ALL">全部年級區間</option>
+            <option value="grade-1-2">一二年級</option>
+            <option value="grade-3-4">三四年級</option>
+            <option value="grade-5-6">五六年級</option>
           </select>
 
           <select
             id="filterSubject"
-            class="clean-select block w-full rounded-xl border border-stone-300 bg-stone-50 px-3.5 py-2.5 text-sm text-stone-800 focus:outline-none focus:ring-2 focus:ring-brand-600 cursor-pointer"
+            class="native-select block w-full rounded-xl border border-stone-300 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-600 cursor-pointer"
           >
             <option value="ALL">全部科目</option>
+            <option value="國語">國語</option>
+            <option value="數學">數學</option>
+            <option value="生活">生活</option>
+            <option value="自然">自然</option>
+            <option value="社會">社會</option>
+            <option value="英文">英文</option>
+            <option value="資訊">資訊</option>
+            <option value="藝術">藝術</option>
           </select>
 
           <input
@@ -709,1190 +739,1078 @@
   </div>
 
   <script>
-    /**
-     * =========================================================================
-     * 1. GAS 預設網址與「一二年級 / 三四年級 / 五六年級」三段課程資料
-     * =========================================================================
-     */
-    const DEFAULT_GAS_WEBHOOK_URL =
-      'https://script.google.com/macros/s/AKfycbx_iR_C4OcNzGLv-mVQ8I_7QL3uW4a9dh79Jir2b48B_JT6GgI890WzSw6ko5fO3JXF/exec';
+    (function () {
+      var DEFAULT_GAS_WEBHOOK_URL =
+        'https://script.google.com/macros/s/AKfycbx_iR_C4OcNzGLv-mVQ8I_7QL3uW4a9dh79Jir2b48B_JT6GgI890WzSw6ko5fO3JXF/exec';
 
-    function createTopics(subjectName, stage) {
-      if (stage === 'low') {
+      function createTopics(subjectName, stage) {
+        if (stage === 'low') {
+          return [
+            { name: '課堂自述', isSelfStatement: true, hint: '用自己的話寫出今天「' + subjectName + '」學會了什麼、哪裡覺得有趣或需要幫忙' },
+            { name: '學習單重點', isSelfStatement: false, hint: '寫下今天「' + subjectName + '」練習的重點與心情' },
+            { name: '觀察小記錄', isSelfStatement: false, hint: '記錄在「' + subjectName + '」看到或發現的新事物' }
+          ];
+        }
+        if (stage === 'mid') {
+          return [
+            { name: '課堂自述', isSelfStatement: true, hint: '整理本堂「' + subjectName + '」的核心收穫、卡關的地方與下次改進方法' },
+            { name: '重點筆記整理', isSelfStatement: false, hint: '歸納「' + subjectName + '」單元重要觀念與容易搞混的地方' },
+            { name: '觀察與實驗心得', isSelfStatement: false, hint: '記錄「' + subjectName + '」操作或觀察過程中的發現與反思' },
+            { name: '口頭分享準備', isSelfStatement: false, hint: '整理「' + subjectName + '」上台發表或小組分享的重點' }
+          ];
+        }
         return [
-          { name: '課堂自述', isSelfStatement: true, hint: `用自己的話寫出今天「${subjectName}」學會了什麼、哪裡覺得有趣或需要幫忙` },
-          { name: '學習單重點', isSelfStatement: false, hint: `寫下今天「${subjectName}」練習的重點與心情` },
-          { name: '觀察小記錄', isSelfStatement: false, hint: `記錄在「${subjectName}」看到或發現的新事物` }
+          { name: '課堂自述', isSelfStatement: true, hint: '深入反思本堂「' + subjectName + '」的關鍵概念理解、解題突破點與自主學習計畫' },
+          { name: '單元統整與筆記', isSelfStatement: false, hint: '統整「' + subjectName + '」跨概念重點、推論過程與解題策略' },
+          { name: '探究與觀察報告', isSelfStatement: false, hint: '記錄「' + subjectName + '」探究假設、觀察證據與省思' },
+          { name: '專題／發表說明', isSelfStatement: false, hint: '撰寫「' + subjectName + '」作品創作理念或專題發表摘要' }
         ];
       }
-      if (stage === 'mid') {
-        return [
-          { name: '課堂自述', isSelfStatement: true, hint: `整理本堂「${subjectName}」的核心收穫、卡關的地方與下次改進方法` },
-          { name: '重點筆記整理', isSelfStatement: false, hint: `歸納「${subjectName}」單元重要觀念與容易搞混的地方` },
-          { name: '觀察與實驗心得', isSelfStatement: false, hint: `記錄「${subjectName}」操作或觀察過程中的發現與反思` },
-          { name: '口頭分享準備', isSelfStatement: false, hint: `整理「${subjectName}」上台發表或小組分享的重點` }
-        ];
-      }
-      return [
-        { name: '課堂自述', isSelfStatement: true, hint: `深入反思本堂「${subjectName}」的關鍵概念理解、解題突破點與自主學習計畫` },
-        { name: '單元統整與筆記', isSelfStatement: false, hint: `統整「${subjectName}」跨概念重點、推論過程與解題策略` },
-        { name: '探究與觀察報告', isSelfStatement: false, hint: `記錄「${subjectName}」探究假設、觀察證據與省思` },
-        { name: '專題／發表說明', isSelfStatement: false, hint: `撰寫「${subjectName}」作品創作理念或專題發表摘要` }
+
+      var CURRICULUM_DATA = [
+        {
+          id: 'grade-1-2',
+          label: '一二年級',
+          defaultLength: '約 150–250 字',
+          subjects: [
+            { name: '國語', topics: createTopics('國語', 'low') },
+            { name: '數學', topics: createTopics('數學', 'low') },
+            { name: '生活', topics: createTopics('生活', 'low') }
+          ]
+        },
+        {
+          id: 'grade-3-4',
+          label: '三四年級',
+          defaultLength: '約 350–500 字',
+          subjects: [
+            { name: '國語', topics: createTopics('國語', 'mid') },
+            { name: '數學', topics: createTopics('數學', 'mid') },
+            { name: '自然', topics: createTopics('自然', 'mid') },
+            { name: '社會', topics: createTopics('社會', 'mid') },
+            { name: '英文', topics: createTopics('英文', 'mid') },
+            { name: '資訊', topics: createTopics('資訊', 'mid') },
+            { name: '藝術', topics: createTopics('藝術', 'mid') }
+          ]
+        },
+        {
+          id: 'grade-5-6',
+          label: '五六年級',
+          defaultLength: '約 600–800 字',
+          subjects: [
+            { name: '國語', topics: createTopics('國語', 'high') },
+            { name: '數學', topics: createTopics('數學', 'high') },
+            { name: '自然', topics: createTopics('自然', 'high') },
+            { name: '社會', topics: createTopics('社會', 'high') },
+            { name: '英文', topics: createTopics('英文', 'high') },
+            { name: '資訊', topics: createTopics('資訊', 'high') },
+            { name: '藝術', topics: createTopics('藝術', 'high') }
+          ]
+        }
       ];
-    }
 
-    const CURRICULUM_DATA = [
-      {
-        id: 'grade-1-2',
-        label: '一二年級',
-        defaultLength: '約 150–250 字',
-        subjects: [
-          { name: '國語', topics: createTopics('國語', 'low') },
-          { name: '數學', topics: createTopics('數學', 'low') },
-          { name: '生活', topics: createTopics('生活', 'low') }
-        ]
-      },
-      {
-        id: 'grade-3-4',
-        label: '三四年級',
-        defaultLength: '約 350–500 字',
-        subjects: [
-          { name: '國語', topics: createTopics('國語', 'mid') },
-          { name: '數學', topics: createTopics('數學', 'mid') },
-          { name: '自然', topics: createTopics('自然', 'mid') },
-          { name: '社會', topics: createTopics('社會', 'mid') },
-          { name: '英文', topics: createTopics('英文', 'mid') },
-          { name: '資訊', topics: createTopics('資訊', 'mid') },
-          { name: '藝術', topics: createTopics('藝術', 'mid') }
-        ]
-      },
-      {
-        id: 'grade-5-6',
-        label: '五六年級',
-        defaultLength: '約 600–800 字',
-        subjects: [
-          { name: '國語', topics: createTopics('國語', 'high') },
-          { name: '數學', topics: createTopics('數學', 'high') },
-          { name: '自然', topics: createTopics('自然', 'high') },
-          { name: '社會', topics: createTopics('社會', 'high') },
-          { name: '英文', topics: createTopics('英文', 'high') },
-          { name: '資訊', topics: createTopics('資訊', 'high') },
-          { name: '藝術', topics: createTopics('藝術', 'high') }
-        ]
+      var QUICK_CHIPS = [
+        '今天聽懂了新觀念',
+        '學會抓出重點',
+        '小組討論很有收穫',
+        '一開始卡住後來想通了',
+        '請教老師或同學後弄懂',
+        '回家會再練習一遍'
+      ];
+
+      var FORMAT_FOR_FILE_COMMAND = [
+        '請幫我把剛剛的草稿整理成「可直接複製存成作業文件」的乾淨格式：',
+        '1. 加上清楚的作業標題與段落小標，移除多餘的對話寒暄。',
+        '2. 保留我原本寫的真實想法，語氣符合我的年級程度。',
+        '3. 最後列出 2 點提醒我自己檢查的地方。'
+      ].join('\n');
+
+      var STORAGE_KEYS = {
+        RECORDS: 'edu_flow_records_v4',
+        STUDENT: 'edu_flow_student_v4',
+        GAS_URL: 'edu_flow_gas_url_v4',
+        GEMINI_KEY: 'edu_flow_gemini_key_v4'
+      };
+
+      var state = {
+        records: [],
+        latestAiEvaluation: null,
+        lastEvaluatedNotes: null,
+        latestReceipt: null,
+        gasWebhookUrl: DEFAULT_GAS_WEBHOOK_URL
+      };
+
+      var dom = {};
+
+      function cacheDom() {
+        var ids = [
+          'tabSubmitBtn', 'tabRecordsBtn', 'recordsBadge', 'submitSection', 'recordsSection', 'toastContainer',
+          'resetFormBtn', 'assignmentForm', 'studentClass', 'studentSeatNo', 'studentName',
+          'gradeSelect', 'subjectSelect', 'topicSelect', 'topicHintText', 'selectionSummaryPill', 'customTitleInput',
+          'pureStudentCountBadge', 'thinkingPromptsList', 'quickIdeaChipsGroup', 'clearPromptNotesBtn',
+          'promptNotesInput', 'evaluateAiBtn', 'aiEvaluationResult',
+          'promptToneSelect', 'promptLengthSelect', 'generatedPromptTextarea',
+          'copyAndGoGeminiBtn', 'copyPromptBtn', 'copyFormatCmdBtn', 'copyStatusBadge',
+          'contentTextarea', 'suggestedFilenameText', 'copyFilenameBtn', 'downloadDocBtn', 'downloadTxtBtn',
+          'submitCardGasBadge', 'summaryStudent', 'summaryGradeSubject', 'summaryPureChars', 'summaryAiScore',
+          'submitAssignmentBtn', 'receiptCard', 'receiptContent', 'copyReceiptBtn', 'viewInRecordsBtn',
+          'exportCsvBtn', 'syncAllToGasBtn', 'gasStatusBadge', 'gasWebhookUrlInput', 'saveGasUrlBtn',
+          'resetDefaultGasBtn', 'geminiApiKeyInput', 'toggleGasSnippetBtn', 'gasSnippetBox',
+          'copyGasSnippetBtn', 'gasSnippetCode', 'filterGrade', 'filterSubject', 'filterKeyword',
+          'recordsList', 'detailModal', 'modalBadge', 'modalTitle', 'modalBody', 'closeModalBtn', 'closeModalFooterBtn'
+        ];
+        for (var i = 0; i < ids.length; i++) {
+          dom[ids[i]] = document.getElementById(ids[i]);
+        }
       }
-    ];
 
-    const QUICK_CHIPS = [
-      '今天聽懂了新觀念',
-      '學會抓出重點',
-      '小組討論很有收穫',
-      '一開始卡住後來想通了',
-      '請教老師或同學後弄懂',
-      '回家會再練習一遍'
-    ];
-
-    const FORMAT_FOR_FILE_COMMAND = [
-      '請幫我把剛剛的草稿整理成「可直接複製存成作業文件」的乾淨格式：',
-      '1. 加上清楚的作業標題與段落小標，移除多餘的對話寒暄。',
-      '2. 保留我原本寫的真實想法，語氣符合我的年級程度。',
-      '3. 最後列出 2 點提醒我自己檢查的地方。'
-    ].join('\n');
-
-    /**
-     * =========================================================================
-     * 2. LocalStorage 狀態管理
-     * =========================================================================
-     */
-    const STORAGE_KEYS = {
-      RECORDS: 'edu_flow_records_v3',
-      STUDENT: 'edu_flow_student_v3',
-      GAS_URL: 'edu_flow_gas_url_v3',
-      GEMINI_KEY: 'edu_flow_gemini_key_v3'
-    };
-
-    const state = {
-      records: [],
-      latestAiEvaluation: null,
-      lastEvaluatedNotes: null,
-      latestReceipt: null,
-      gasWebhookUrl: DEFAULT_GAS_WEBHOOK_URL
-    };
-
-    function loadRecords() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEYS.RECORDS);
-        const parsed = raw ? JSON.parse(raw) : [];
-        return Array.isArray(parsed) ? parsed : [];
-      } catch {
-        return [];
+      function showToast(message, type) {
+        if (!dom.toastContainer) return;
+        var styles = {
+          success: 'bg-emerald-900 text-white border-emerald-700',
+          warning: 'bg-amber-900 text-amber-50 border-amber-700',
+          error: 'bg-rose-900 text-white border-rose-700',
+          info: 'bg-stone-900 text-white border-stone-700'
+        };
+        var el = document.createElement('div');
+        el.className = 'pointer-events-auto rounded-xl border px-4 py-3 text-xs sm:text-sm font-medium shadow-lg transition-all duration-200 ' + (styles[type] || styles.info);
+        el.textContent = message;
+        dom.toastContainer.appendChild(el);
+        setTimeout(function () {
+          el.style.opacity = '0';
+          setTimeout(function () {
+            if (el.parentNode) el.parentNode.removeChild(el);
+          }, 220);
+        }, 2800);
       }
-    }
 
-    function saveRecords() {
-      try {
-        localStorage.setItem(STORAGE_KEYS.RECORDS, JSON.stringify(state.records));
-      } catch {}
-    }
-
-    function loadStudentInfo() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEYS.STUDENT);
-        return raw ? JSON.parse(raw) : { name: '', className: '', seatNo: '' };
-      } catch {
-        return { name: '', className: '', seatNo: '' };
+      function escapeHtml(str) {
+        return String(str == null ? '' : str)
+          .replace(/&/g, '&')
+          .replace(/</g, '<')
+          .replace(/>/g, '>')
+          .replace(/"/g, '"')
+          .replace(/'/g, ''');
       }
-    }
 
-    function saveStudentInfo() {
-      try {
-        localStorage.setItem(
-          STORAGE_KEYS.STUDENT,
-          JSON.stringify({
-            name: dom.studentName.value.trim(),
-            className: dom.studentClass.value.trim(),
-            seatNo: dom.studentSeatNo.value.trim()
-          })
+      function countChars(text) {
+        return String(text || '').replace(/\s+/g, '').length;
+      }
+
+      function findGradeById(id) {
+        for (var i = 0; i < CURRICULUM_DATA.length; i++) {
+          if (CURRICULUM_DATA[i].id === id) return CURRICULUM_DATA[i];
+        }
+        return CURRICULUM_DATA[1];
+      }
+
+      function getSelectedCurriculum() {
+        var gradeObj = findGradeById(dom.gradeSelect ? dom.gradeSelect.value : 'grade-3-4');
+        var subjectObj = gradeObj.subjects[0];
+        var curSub = dom.subjectSelect ? dom.subjectSelect.value : '';
+        for (var i = 0; i < gradeObj.subjects.length; i++) {
+          if (gradeObj.subjects[i].name === curSub) {
+            subjectObj = gradeObj.subjects[i];
+            break;
+          }
+        }
+        var topicObj = subjectObj.topics[0];
+        var curTop = dom.topicSelect ? dom.topicSelect.value : '';
+        for (var j = 0; j < subjectObj.topics.length; j++) {
+          if (subjectObj.topics[j].name === curTop) {
+            topicObj = subjectObj.topics[j];
+            break;
+          }
+        }
+        return { gradeObj: gradeObj, subjectObj: subjectObj, topicObj: topicObj };
+      }
+
+      /* 使用原生 DOM new Option() 填入選項，避免任何 innerHTML 相容性問題 */
+      function fillSelectOptions(selectEl, items, getValue, getLabel, preferredValue) {
+        if (!selectEl) return;
+        selectEl.options.length = 0;
+        var matchedIndex = 0;
+        for (var i = 0; i < items.length; i++) {
+          var val = getValue(items[i]);
+          var lbl = getLabel(items[i]);
+          selectEl.options[selectEl.options.length] = new Option(lbl, val);
+          if (preferredValue && val === preferredValue) {
+            matchedIndex = i;
+          }
+        }
+        selectEl.selectedIndex = matchedIndex;
+      }
+
+      function initGradeSelect() {
+        var currentVal = (dom.gradeSelect && dom.gradeSelect.value) || 'grade-3-4';
+        fillSelectOptions(
+          dom.gradeSelect,
+          CURRICULUM_DATA,
+          function (g) { return g.id; },
+          function (g) { return g.label; },
+          currentVal
         );
-      } catch {}
-    }
+      }
 
-    /**
-     * =========================================================================
-     * 3. DOM 快取
-     * =========================================================================
-     */
-    const dom = {
-      tabSubmitBtn: document.getElementById('tabSubmitBtn'),
-      tabRecordsBtn: document.getElementById('tabRecordsBtn'),
-      recordsBadge: document.getElementById('recordsBadge'),
-      submitSection: document.getElementById('submitSection'),
-      recordsSection: document.getElementById('recordsSection'),
-      toastContainer: document.getElementById('toastContainer'),
-
-      resetFormBtn: document.getElementById('resetFormBtn'),
-      assignmentForm: document.getElementById('assignmentForm'),
-
-      studentClass: document.getElementById('studentClass'),
-      studentSeatNo: document.getElementById('studentSeatNo'),
-      studentName: document.getElementById('studentName'),
-
-      gradeSelect: document.getElementById('gradeSelect'),
-      subjectSelect: document.getElementById('subjectSelect'),
-      topicSelect: document.getElementById('topicSelect'),
-      topicHintText: document.getElementById('topicHintText'),
-      selectionSummaryPill: document.getElementById('selectionSummaryPill'),
-      customTitleInput: document.getElementById('customTitleInput'),
-
-      pureStudentCountBadge: document.getElementById('pureStudentCountBadge'),
-      thinkingPromptsList: document.getElementById('thinkingPromptsList'),
-      quickIdeaChipsGroup: document.getElementById('quickIdeaChipsGroup'),
-      clearPromptNotesBtn: document.getElementById('clearPromptNotesBtn'),
-      promptNotesInput: document.getElementById('promptNotesInput'),
-      evaluateAiBtn: document.getElementById('evaluateAiBtn'),
-      aiEvaluationResult: document.getElementById('aiEvaluationResult'),
-
-      promptToneSelect: document.getElementById('promptToneSelect'),
-      promptLengthSelect: document.getElementById('promptLengthSelect'),
-      generatedPromptTextarea: document.getElementById('generatedPromptTextarea'),
-      copyAndGoGeminiBtn: document.getElementById('copyAndGoGeminiBtn'),
-      copyPromptBtn: document.getElementById('copyPromptBtn'),
-      copyFormatCmdBtn: document.getElementById('copyFormatCmdBtn'),
-      copyStatusBadge: document.getElementById('copyStatusBadge'),
-
-      contentTextarea: document.getElementById('contentTextarea'),
-      suggestedFilenameText: document.getElementById('suggestedFilenameText'),
-      copyFilenameBtn: document.getElementById('copyFilenameBtn'),
-      downloadDocBtn: document.getElementById('downloadDocBtn'),
-      downloadTxtBtn: document.getElementById('downloadTxtBtn'),
-
-      submitCardGasBadge: document.getElementById('submitCardGasBadge'),
-      summaryStudent: document.getElementById('summaryStudent'),
-      summaryGradeSubject: document.getElementById('summaryGradeSubject'),
-      summaryPureChars: document.getElementById('summaryPureChars'),
-      summaryAiScore: document.getElementById('summaryAiScore'),
-      submitAssignmentBtn: document.getElementById('submitAssignmentBtn'),
-
-      receiptCard: document.getElementById('receiptCard'),
-      receiptContent: document.getElementById('receiptContent'),
-      copyReceiptBtn: document.getElementById('copyReceiptBtn'),
-      viewInRecordsBtn: document.getElementById('viewInRecordsBtn'),
-
-      exportCsvBtn: document.getElementById('exportCsvBtn'),
-      syncAllToGasBtn: document.getElementById('syncAllToGasBtn'),
-      gasStatusBadge: document.getElementById('gasStatusBadge'),
-      gasWebhookUrlInput: document.getElementById('gasWebhookUrlInput'),
-      saveGasUrlBtn: document.getElementById('saveGasUrlBtn'),
-      resetDefaultGasBtn: document.getElementById('resetDefaultGasBtn'),
-      geminiApiKeyInput: document.getElementById('geminiApiKeyInput'),
-      toggleGasSnippetBtn: document.getElementById('toggleGasSnippetBtn'),
-      gasSnippetBox: document.getElementById('gasSnippetBox'),
-      copyGasSnippetBtn: document.getElementById('copyGasSnippetBtn'),
-      gasSnippetCode: document.getElementById('gasSnippetCode'),
-
-      filterGrade: document.getElementById('filterGrade'),
-      filterSubject: document.getElementById('filterSubject'),
-      filterKeyword: document.getElementById('filterKeyword'),
-      recordsList: document.getElementById('recordsList'),
-
-      detailModal: document.getElementById('detailModal'),
-      modalBadge: document.getElementById('modalBadge'),
-      modalTitle: document.getElementById('modalTitle'),
-      modalBody: document.getElementById('modalBody'),
-      closeModalBtn: document.getElementById('closeModalBtn'),
-      closeModalFooterBtn: document.getElementById('closeModalFooterBtn')
-    };
-
-    /**
-     * =========================================================================
-     * 4. 工具函式與純自寫萃取評分（唯一基準：promptNotesInput）
-     * =========================================================================
-     */
-    function showToast(message, type = 'info') {
-      const styles = {
-        success: 'bg-emerald-900 text-white border-emerald-700',
-        warning: 'bg-amber-900 text-amber-50 border-amber-700',
-        error: 'bg-rose-900 text-white border-rose-700',
-        info: 'bg-stone-900 text-white border-stone-700'
-      };
-      const el = document.createElement('div');
-      el.className = `pointer-events-auto rounded-xl border px-4 py-3 text-xs sm:text-sm font-medium shadow-lg transition-all duration-200 ${styles[type] || styles.info}`;
-      el.textContent = message;
-      dom.toastContainer.appendChild(el);
-      setTimeout(() => {
-        el.style.opacity = '0';
-        setTimeout(() => el.remove(), 220);
-      }, 2800);
-    }
-
-    function escapeHtml(str = '') {
-      return String(str)
-        .replace(/&/g, '&')
-        .replace(/</g, '<')
-        .replace(/>/g, '>')
-        .replace(/"/g, '"')
-        .replace(/'/g, ''');
-    }
-
-    function countChars(text = '') {
-      return String(text || '').replace(/\s+/g, '').length;
-    }
-
-    function getSelectedCurriculum() {
-      const gradeObj = CURRICULUM_DATA.find((g) => g.id === dom.gradeSelect.value) || CURRICULUM_DATA[0];
-      const subjectObj = gradeObj.subjects.find((s) => s.name === dom.subjectSelect.value) || gradeObj.subjects[0];
-      const topicObj = subjectObj.topics.find((t) => t.name === dom.topicSelect.value) || subjectObj.topics[0];
-      return { gradeObj, subjectObj, topicObj };
-    }
-
-    /**
-     * 從學生輸入框剝離預設快速標籤，只計算真正親手打字的內容
-     */
-    function extractPureStudentWriting(rawNotes) {
-      let pure = String(rawNotes || '').trim();
-      const usedChips = [];
-
-      QUICK_CHIPS.forEach((chip) => {
-        if (pure.includes(chip)) {
-          usedChips.push(chip);
-          pure = pure.split(chip).join('');
+      function populateSubjects() {
+        var sel = getSelectedCurriculum();
+        var prevSubject = dom.subjectSelect ? dom.subjectSelect.value : '國語';
+        fillSelectOptions(
+          dom.subjectSelect,
+          sel.gradeObj.subjects,
+          function (s) { return s.name; },
+          function (s) { return s.name; },
+          prevSubject
+        );
+        if (dom.promptLengthSelect && sel.gradeObj.defaultLength) {
+          dom.promptLengthSelect.value = sel.gradeObj.defaultLength;
         }
-      });
+        populateTopics();
+      }
 
-      pure = pure
-        .replace(/^[，、,；;。：\s]+|[，、,；;。\s]+$/g, '')
-        .replace(/[，、,；;]{2,}/g, '，')
-        .trim();
+      function populateTopics() {
+        var sel = getSelectedCurriculum();
+        var prevTopic = dom.topicSelect ? dom.topicSelect.value : '課堂自述';
+        fillSelectOptions(
+          dom.topicSelect,
+          sel.subjectObj.topics,
+          function (t) { return t.name; },
+          function (t) { return t.name; },
+          prevTopic
+        );
+        onTopicChanged();
+      }
 
-      return {
-        rawNotes: String(rawNotes || '').trim(),
-        pureStudentText: pure,
-        pureChars: countChars(pure),
-        usedChips
-      };
-    }
+      function onTopicChanged() {
+        var sel = getSelectedCurriculum();
+        if (dom.topicHintText) dom.topicHintText.textContent = sel.topicObj.hint;
+        if (dom.selectionSummaryPill) {
+          dom.selectionSummaryPill.textContent = sel.gradeObj.label + ' · ' + sel.subjectObj.name + ' · ' + sel.topicObj.name;
+        }
 
-    function runOfflineEvaluation(rawNotes, subjectName, topicName) {
-      const extracted = extractPureStudentWriting(rawNotes);
-      const { pureStudentText, pureChars, usedChips } = extracted;
+        var questions = sel.topicObj.isSelfStatement
+          ? [
+              '今天上「' + sel.subjectObj.name + '」時，我學會或聽懂了什麼重點？',
+              '練習或討論時，哪一個部分讓我覺得有點卡住或有挑戰？',
+              '下次上課或回家後，我打算怎麼練習或改進？'
+            ]
+          : [
+              '這次「' + sel.subjectObj.name + ' · ' + sel.topicObj.name + '」最重要的核心重點是什麼？',
+              '在整理或觀察的過程中，我發現了什麼特別的地方？',
+              '完成這份作業後，我有什麼心得或還想了解的問題？'
+            ];
 
-      if (!extracted.rawNotes) {
+        if (dom.thinkingPromptsList) {
+          dom.thinkingPromptsList.innerHTML = questions
+            .map(function (q) { return '<li>' + escapeHtml(q) + '</li>'; })
+            .join('');
+        }
+
+        updateSummary();
+        refreshGeneratedPrompt();
+      }
+
+      function extractPureStudentWriting(rawNotes) {
+        var pure = String(rawNotes || '').trim();
+        var usedChips = [];
+        for (var i = 0; i < QUICK_CHIPS.length; i++) {
+          var chip = QUICK_CHIPS[i];
+          if (pure.indexOf(chip) !== -1) {
+            usedChips.push(chip);
+            pure = pure.split(chip).join('');
+          }
+        }
+        pure = pure
+          .replace(/^[，、,；;。：\s]+|[，、,；;。\s]+$/g, '')
+          .replace(/[，、,；;]{2,}/g, '，')
+          .trim();
+
         return {
-          score: 40,
-          ratingLabel: '⭐⭐ 尚未填寫想法',
-          originalChars: 0,
-          studentRawNotes: '',
-          pureStudentText: '',
-          summary: '目前尚未寫下你的想法（純自寫 0 字）。請在上方輸入框用自己的話寫出本堂課收穫或卡關的地方！',
-          suggestions: [`請試著寫出今天在「${subjectName}」學會的一件事，或覺得哪裡有挑戰。`]
+          rawNotes: String(rawNotes || '').trim(),
+          pureStudentText: pure,
+          pureChars: countChars(pure),
+          usedChips: usedChips
         };
       }
 
-      if (pureChars === 0 && usedChips.length > 0) {
+      function runOfflineEvaluation(rawNotes, subjectName) {
+        var extracted = extractPureStudentWriting(rawNotes);
+        var pureStudentText = extracted.pureStudentText;
+        var pureChars = extracted.pureChars;
+        var usedChips = extracted.usedChips;
+
+        if (!extracted.rawNotes) {
+          return {
+            score: 40,
+            ratingLabel: '⭐⭐ 尚未填寫想法',
+            originalChars: 0,
+            studentRawNotes: '',
+            pureStudentText: '',
+            summary: '目前尚未寫下你的想法（純自寫 0 字）。請在上方輸入框用自己的話寫出本堂課收穫或卡關的地方！',
+            suggestions: ['請試著寫出今天在「' + subjectName + '」學會的一件事，或覺得哪裡有挑戰。']
+          };
+        }
+
+        if (pureChars === 0 && usedChips.length > 0) {
+          return {
+            score: 52,
+            ratingLabel: '⭐⭐⭐ 僅點選標籤（需補自寫句子）',
+            originalChars: 0,
+            studentRawNotes: extracted.rawNotes,
+            pureStudentText: '',
+            summary: '你點選了開頭標籤，但還沒有親手打字（純自寫 0 字）。請在標籤後面補上具體的課堂例子才會計分喔！',
+            suggestions: ['在標籤後面加上「因為今天上 ' + subjectName + ' 時...」寫出實際發生的事。']
+          };
+        }
+
+        var score = 58;
+        if (pureChars >= 10) score += 10;
+        if (pureChars >= 22) score += 8;
+        if (pureChars >= 40) score += 8;
+        if (pureChars >= 65) score += 7;
+
+        var hasLearn = /學會|學到|發現|理解|懂得|知道|掌握|認識|會了/.test(pureStudentText);
+        var hasReflect = /但是|不過|可是|目前|還在|卡住|挑戰|困難|不懂|不小心|搞混|緊張|測試/.test(pureStudentText);
+        var hasNext = /下次|接下來|希望|打算|會再|改進|練習|試著|準備/.test(pureStudentText);
+
+        if (hasLearn) score += 3;
+        if (hasReflect) score += 3;
+        if (hasNext) score += 3;
+        if (usedChips.length > 0) score += 2;
+
+        score = Math.max(40, Math.min(98, score));
+
+        var ratingLabel =
+          score >= 88
+            ? '⭐⭐⭐⭐⭐ 原創想法具體扎實'
+            : score >= 75
+              ? '⭐⭐⭐⭐ 有真實個人想法'
+              : '⭐⭐⭐ 已寫出初步想法';
+
+        var suggestions = [];
+        if (pureChars < 35) {
+          suggestions.push('目前親手寫了 ' + pureChars + ' 字，若再多補一句「哪個步驟最印象深刻或卡關」，分數會更高！');
+        }
+        if (!hasNext) {
+          suggestions.push('可以多加一句「下次我打算怎麼做／回家想練習什麼」，讓反思更完整。');
+        }
+        if (suggestions.length === 0) {
+          suggestions.push('你的自寫重點很棒！到 Gemini 擴寫後，記得檢查 AI 有沒有保留你原本寫的意思。');
+        }
+
         return {
-          score: 52,
-          ratingLabel: '⭐⭐⭐ 僅點選標籤（需補自寫句子）',
-          originalChars: 0,
+          score: score,
+          ratingLabel: ratingLabel,
+          originalChars: pureChars,
           studentRawNotes: extracted.rawNotes,
-          pureStudentText: '',
-          summary: '你點選了開頭標籤，但還沒有親手打字（純自寫 0 字）。請在標籤後面補上具體的課堂例子才會計分喔！',
-          suggestions: [`在標籤後面加上「因為今天上 ${subjectName} 時...」寫出實際發生的事。`]
+          pureStudentText: pureStudentText,
+          summary: '學生親手自寫 ' + pureChars + ' 字（已扣除預設標籤與下方 AI 草稿），原創評分為 ' + score + ' 分。',
+          suggestions: suggestions
         };
       }
 
-      let score = 58;
-      if (pureChars >= 10) score += 10;
-      if (pureChars >= 22) score += 8;
-      if (pureChars >= 40) score += 8;
-      if (pureChars >= 65) score += 7;
+      async function handleAiEvaluate() {
+        var rawNotes = dom.promptNotesInput ? dom.promptNotesInput.value.trim() : '';
+        var sel = getSelectedCurriculum();
 
-      const hasLearn = /學會|學到|發現|理解|懂得|知道|掌握|認識|會了/.test(pureStudentText);
-      const hasReflect = /但是|不過|可是|目前|還在|卡住|挑戰|困難|不懂|不小心|搞混|緊張|測試/.test(pureStudentText);
-      const hasNext = /下次|接下來|希望|打算|會再|改進|練習|試著|準備/.test(pureStudentText);
+        if (!rawNotes) {
+          showToast('請先在步驟 2 輸入你的課堂想法再評分！', 'warning');
+          if (dom.promptNotesInput) dom.promptNotesInput.focus();
+          return;
+        }
 
-      if (hasLearn) score += 3;
-      if (hasReflect) score += 3;
-      if (hasNext) score += 3;
-      if (usedChips.length > 0) score += 2;
+        var extracted = extractPureStudentWriting(rawNotes);
+        var apiKey = dom.geminiApiKeyInput ? dom.geminiApiKeyInput.value.trim() : '';
+        if (apiKey) {
+          try { localStorage.setItem(STORAGE_KEYS.GEMINI_KEY, apiKey); } catch (e) {}
+        }
 
-      score = Math.max(40, Math.min(98, score));
+        dom.evaluateAiBtn.disabled = true;
+        dom.evaluateAiBtn.textContent = '⏳ 評分中...';
 
-      const ratingLabel =
-        score >= 88
-          ? '⭐⭐⭐⭐⭐ 原創想法具體扎實'
-          : score >= 75
-            ? '⭐⭐⭐⭐ 有真實個人想法'
-            : '⭐⭐⭐ 已寫出初步想法';
-
-      const suggestions = [];
-      if (pureChars < 35) {
-        suggestions.push(`目前親手寫了 ${pureChars} 字，若再多補一句「哪個步驟最印象深刻或卡關」，分數會更高！`);
-      }
-      if (!hasNext) {
-        suggestions.push('可以多加一句「下次我打算怎麼做／回家想練習什麼」，讓反思更完整。');
-      }
-      if (suggestions.length === 0) {
-        suggestions.push(`你的自寫重點很棒！到 Gemini 擴寫後，記得檢查 AI 有沒有保留你原本寫的意思。`);
-      }
-
-      return {
-        score,
-        ratingLabel,
-        originalChars: pureChars,
-        studentRawNotes: extracted.rawNotes,
-        pureStudentText,
-        summary: `學生親手自寫 ${pureChars} 字（已扣除預設標籤與下方 AI 草稿），原創評分為 ${score} 分。`,
-        suggestions
-      };
-    }
-
-    async function handleAiEvaluate() {
-      const rawNotes = dom.promptNotesInput.value.trim();
-      const { subjectObj, topicObj } = getSelectedCurriculum();
-
-      if (!rawNotes) {
-        showToast('請先在步驟 2 輸入你的課堂想法再評分！', 'warning');
-        dom.promptNotesInput.focus();
-        return;
-      }
-
-      const extracted = extractPureStudentWriting(rawNotes);
-      const apiKey = (dom.geminiApiKeyInput?.value || '').trim();
-      if (apiKey) {
         try {
-          localStorage.setItem(STORAGE_KEYS.GEMINI_KEY, apiKey);
-        } catch {}
-      }
+          var evaluation = null;
+          if (apiKey && extracted.pureChars > 0) {
+            var prompt = [
+              '你是溫暖且標準明確的台灣國小教師，正在評量學生在「' + sel.subjectObj.name + ' - ' + sel.topicObj.name + '」親手寫的課堂想法。',
+              '唯一計分依據為學生親手寫的原文（共 ' + extracted.pureChars + ' 字）：「' + extracted.pureStudentText + '」',
+              '請針對真實性、具體程度與反思性給予 0~100 分、等第、簡短評語與 2 點具體修改建議。',
+              '嚴格以 JSON 回覆：{"score":84,"ratingLabel":"⭐⭐⭐⭐ 有真實個人想法","summary":"...","suggestions":["..."]}'
+            ].join('\n');
 
-      dom.evaluateAiBtn.disabled = true;
-      dom.evaluateAiBtn.textContent = '⏳ 評分中...';
-
-      try {
-        let evaluation = null;
-        if (apiKey && extracted.pureChars > 0) {
-          const prompt = [
-            `你是溫暖且標準明確的台灣國小教師，正在評量學生在「${subjectObj.name} - ${topicObj.name}」親手寫的課堂想法。`,
-            `唯一計分依據為學生親手寫的原文（共 ${extracted.pureChars} 字）：「${extracted.pureStudentText}」`,
-            `請針對真實性、具體程度與反思性給予 0~100 分、等第、簡短評語與 2 點具體修改建議。`,
-            `嚴格以 JSON 回覆：{"score":84,"ratingLabel":"⭐⭐⭐⭐ 有真實個人想法","summary":"...","suggestions":["..."]}`
-          ].join('\n');
-
-          const res = await fetch(
-            `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${encodeURIComponent(apiKey)}`,
-            {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
+            var res = await fetch(
+              'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=' + encodeURIComponent(apiKey),
+              {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
+              }
+            );
+            var data = await res.json();
+            var text = (data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts && data.candidates[0].content.parts[0] && data.candidates[0].content.parts[0].text) || '';
+            var match = text.match(/\{[\s\S]*\}/);
+            if (match) {
+              var parsed = JSON.parse(match[0]);
+              evaluation = {
+                score: Number(parsed.score) || 80,
+                ratingLabel: parsed.ratingLabel || '⭐⭐⭐⭐ 評分完成',
+                originalChars: extracted.pureChars,
+                studentRawNotes: extracted.rawNotes,
+                pureStudentText: extracted.pureStudentText,
+                summary: parsed.summary || '已依學生親手撰寫內容完成評分。',
+                suggestions: Array.isArray(parsed.suggestions) ? parsed.suggestions : []
+              };
             }
-          );
-          const data = await res.json();
-          const text = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
-          const match = text.match(/\{[\s\S]*\}/);
-          if (match) {
-            const parsed = JSON.parse(match[0]);
-            evaluation = {
-              score: Number(parsed.score) || 80,
-              ratingLabel: parsed.ratingLabel || '⭐⭐⭐⭐ 評分完成',
-              originalChars: extracted.pureChars,
-              studentRawNotes: extracted.rawNotes,
-              pureStudentText: extracted.pureStudentText,
-              summary: parsed.summary || '已依學生親手撰寫內容完成評分。',
-              suggestions: Array.isArray(parsed.suggestions) ? parsed.suggestions : []
-            };
           }
-        }
 
-        if (!evaluation) {
-          evaluation = runOfflineEvaluation(rawNotes, subjectObj.name, topicObj.name);
-        }
+          if (!evaluation) {
+            evaluation = runOfflineEvaluation(rawNotes, sel.subjectObj.name);
+          }
 
-        state.latestAiEvaluation = evaluation;
-        state.lastEvaluatedNotes = rawNotes;
-        renderEvaluationBox(evaluation);
-        updateSummary();
-        showToast(`評分完成：${evaluation.score} 分`, 'success');
-      } catch {
-        const fallback = runOfflineEvaluation(rawNotes, subjectObj.name, topicObj.name);
-        state.latestAiEvaluation = fallback;
-        state.lastEvaluatedNotes = rawNotes;
-        renderEvaluationBox(fallback);
-        updateSummary();
-      } finally {
-        dom.evaluateAiBtn.disabled = false;
-        dom.evaluateAiBtn.innerHTML = '<span>🤖 立即檢查我的想法分數與建議</span>';
+          state.latestAiEvaluation = evaluation;
+          state.lastEvaluatedNotes = rawNotes;
+          renderEvaluationBox(evaluation);
+          updateSummary();
+          showToast('評分完成：' + evaluation.score + ' 分', 'success');
+        } catch (err) {
+          var fallback = runOfflineEvaluation(rawNotes, sel.subjectObj.name);
+          state.latestAiEvaluation = fallback;
+          state.lastEvaluatedNotes = rawNotes;
+          renderEvaluationBox(fallback);
+          updateSummary();
+        } finally {
+          dom.evaluateAiBtn.disabled = false;
+          dom.evaluateAiBtn.innerHTML = '<span>🤖 立即檢查我的想法分數與建議</span>';
+        }
       }
-    }
 
-    function renderEvaluationBox(ev) {
-      if (!ev) return;
-      dom.aiEvaluationResult.classList.remove('hidden');
-      dom.aiEvaluationResult.innerHTML = `
-        <div class="space-y-2.5">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <div class="flex items-center gap-2 flex-wrap">
-              <span class="text-lg font-extrabold text-brand-700">${escapeHtml(String(ev.score))} 分</span>
-              <span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-900">${escapeHtml(ev.ratingLabel)}</span>
-              <span class="text-xs font-semibold text-emerald-800">純自寫 ${escapeHtml(String(ev.originalChars))} 字</span>
-            </div>
-          </div>
-          <p class="text-stone-800 font-medium">${escapeHtml(ev.summary)}</p>
-          ${
-            ev.pureStudentText
-              ? `<div class="rounded-lg bg-white border border-stone-200 px-3 py-2 text-xs text-stone-600">
-                  <span class="font-bold text-stone-800">計分原文：</span>「${escapeHtml(ev.pureStudentText)}」
-                </div>`
-              : ''
-          }
-          <div class="text-xs text-stone-700 space-y-1">
-            <div class="font-bold text-brand-800">💡 建議你可以這樣補充：</div>
-            <ul class="list-disc pl-4 space-y-0.5">
-              ${(ev.suggestions || []).map((s) => `<li>${escapeHtml(s)}</li>`).join('')}
-            </ul>
-          </div>
-        </div>
-      `;
-    }
+      function renderEvaluationBox(ev) {
+        if (!ev || !dom.aiEvaluationResult) return;
+        dom.aiEvaluationResult.classList.remove('hidden');
+        var sugHtml = (ev.suggestions || []).map(function (s) { return '<li>' + escapeHtml(s) + '</li>'; }).join('');
+        dom.aiEvaluationResult.innerHTML =
+          '<div class="space-y-2.5">' +
+            '<div class="flex items-center gap-2 flex-wrap">' +
+              '<span class="text-lg font-extrabold text-brand-700">' + escapeHtml(ev.score) + ' 分</span>' +
+              '<span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-900">' + escapeHtml(ev.ratingLabel) + '</span>' +
+              '<span class="text-xs font-semibold text-emerald-800">純自寫 ' + escapeHtml(ev.originalChars) + ' 字</span>' +
+            '</div>' +
+            '<p class="text-stone-800 font-medium">' + escapeHtml(ev.summary) + '</p>' +
+            (ev.pureStudentText
+              ? '<div class="rounded-lg bg-white border border-stone-200 px-3 py-2 text-xs text-stone-600"><span class="font-bold text-stone-800">計分原文：</span>「' + escapeHtml(ev.pureStudentText) + '」</div>'
+              : '') +
+            '<div class="text-xs text-stone-700 space-y-1">' +
+              '<div class="font-bold text-brand-800">💡 建議你可以這樣補充：</div>' +
+              '<ul class="list-disc pl-4 space-y-0.5">' + sugHtml + '</ul>' +
+            '</div>' +
+          '</div>';
+      }
 
-    /**
-     * =========================================================================
-     * 5. GAS 雲端串接推送
-     * =========================================================================
-     */
-    async function pushRecordsToGas(recordsToPush, options = { silent: false }) {
-      const url = (dom.gasWebhookUrlInput?.value || state.gasWebhookUrl || '').trim();
-      if (!url || !recordsToPush.length) return false;
+      async function pushRecordsToGas(recordsToPush, silent) {
+        var url = ((dom.gasWebhookUrlInput && dom.gasWebhookUrlInput.value) || state.gasWebhookUrl || '').trim();
+        if (!url || !recordsToPush.length) return false;
 
-      const first = recordsToPush[0];
-      const payload = {
-        action: 'sync_ai_grades',
-        syncedAt: new Date().toISOString(),
-        id: first.id || '',
-        submittedAt: first.submittedAt || '',
-        gradeId: first.gradeId || '',
-        gradeLabel: first.gradeLabel || '',
-        subjectName: first.subjectName || '',
-        topicName: first.topicName || '',
-        customTitle: first.customTitle || '',
-        studentClass: first.studentClass || '',
-        studentSeatNo: first.studentSeatNo || '',
-        studentName: first.studentName || '',
-        aiScore: first.aiScore ?? '',
-        score: first.aiScore ?? '',
-        aiRating: first.aiRating || '',
-        originalChars: first.originalChars ?? 0,
-        pureStudentText: first.pureStudentText || '',
-        studentRawNotes: first.studentRawNotes || '',
-        aiSummary: first.aiSummary || '',
-        aiSuggestions: first.aiSuggestions || [],
-        content: first.content || first.pureStudentText || first.studentRawNotes || '',
-        records: recordsToPush
-      };
+        var first = recordsToPush[0];
+        var payload = {
+          action: 'sync_ai_grades',
+          syncedAt: new Date().toISOString(),
+          id: first.id || '',
+          submittedAt: first.submittedAt || '',
+          gradeId: first.gradeId || '',
+          gradeLabel: first.gradeLabel || '',
+          subjectName: first.subjectName || '',
+          topicName: first.topicName || '',
+          customTitle: first.customTitle || '',
+          studentClass: first.studentClass || '',
+          studentSeatNo: first.studentSeatNo || '',
+          studentName: first.studentName || '',
+          aiScore: first.aiScore != null ? first.aiScore : '',
+          score: first.aiScore != null ? first.aiScore : '',
+          aiRating: first.aiRating || '',
+          originalChars: first.originalChars != null ? first.originalChars : 0,
+          pureStudentText: first.pureStudentText || '',
+          studentRawNotes: first.studentRawNotes || '',
+          aiSummary: first.aiSummary || '',
+          aiSuggestions: first.aiSuggestions || [],
+          content: first.content || first.pureStudentText || first.studentRawNotes || '',
+          records: recordsToPush
+        };
 
-      const bodyStr = JSON.stringify(payload);
-
-      try {
-        await fetch(url, {
-          method: 'POST',
-          redirect: 'follow',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: bodyStr
-        });
-        if (!options.silent) showToast('☁️ 已將成績與自寫原文同步至 GAS！', 'success');
-        return true;
-      } catch {
+        var bodyStr = JSON.stringify(payload);
         try {
           await fetch(url, {
             method: 'POST',
-            mode: 'no-cors',
+            redirect: 'follow',
             headers: { 'Content-Type': 'text/plain;charset=utf-8' },
             body: bodyStr
           });
-          if (!options.silent) showToast('☁️ 已發送成績資料至 GAS！', 'success');
+          if (!silent) showToast('☁️ 已將成績與自寫原文同步至 GAS！', 'success');
           return true;
-        } catch (err) {
-          console.error('GAS 同步錯誤：', err);
-          if (!options.silent) showToast('GAS 同步失敗，請檢查網址與權限', 'error');
-          return false;
+        } catch (err1) {
+          try {
+            await fetch(url, {
+              method: 'POST',
+              mode: 'no-cors',
+              headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+              body: bodyStr
+            });
+            if (!silent) showToast('☁️ 已發送成績資料至 GAS！', 'success');
+            return true;
+          } catch (err2) {
+            if (!silent) showToast('GAS 同步失敗，請檢查網址與權限', 'error');
+            return false;
+          }
         }
       }
-    }
 
-    /**
-     * =========================================================================
-     * 6. 選單聯動、Prompt 生成與檔案下載
-     * =========================================================================
-     */
-    function initGradeSelect() {
-      dom.gradeSelect.innerHTML = CURRICULUM_DATA.map(
-        (g) => `<option value="${escapeHtml(g.id)}">${escapeHtml(g.label)}</option>`
-      ).join('');
-      // 預設選中三四年級，也可自由切換一二年級／五六年級
-      dom.gradeSelect.value = 'grade-3-4';
-    }
+      function renderQuickChips() {
+        if (!dom.quickIdeaChipsGroup) return;
+        dom.quickIdeaChipsGroup.innerHTML = QUICK_CHIPS.map(function (chip) {
+          return '<button type="button" data-chip="' + escapeHtml(chip) + '" class="idea-chip px-2.5 py-1 rounded-full text-xs font-medium bg-stone-100 hover:bg-brand-600 text-stone-700 hover:text-white border border-stone-200 transition cursor-pointer">+ ' + escapeHtml(chip) + '</button>';
+        }).join('');
 
-    function populateSubjects() {
-      const { gradeObj } = getSelectedCurriculum();
-      dom.subjectSelect.innerHTML = gradeObj.subjects
-        .map((s) => `<option value="${escapeHtml(s.name)}">${escapeHtml(s.name)}</option>`)
-        .join('');
-
-      // 依年段自動調整建議擴寫字數預設值
-      if (gradeObj.defaultLength) {
-        dom.promptLengthSelect.value = gradeObj.defaultLength;
-      }
-      populateTopics();
-    }
-
-    function populateTopics() {
-      const { subjectObj } = getSelectedCurriculum();
-      dom.topicSelect.innerHTML = subjectObj.topics
-        .map((t) => `<option value="${escapeHtml(t.name)}">${escapeHtml(t.name)}</option>`)
-        .join('');
-      onTopicChanged();
-    }
-
-    function onTopicChanged() {
-      const { gradeObj, subjectObj, topicObj } = getSelectedCurriculum();
-      dom.topicHintText.textContent = topicObj.hint;
-      dom.selectionSummaryPill.textContent = `${gradeObj.label} · ${subjectObj.name} · ${topicObj.name}`;
-
-      // 更新步驟 2 的三個思考引導問句
-      const questions = topicObj.isSelfStatement
-        ? [
-            `今天上「${subjectObj.name}」時，我學會或聽懂了什麼重點？`,
-            `練習或討論時，哪一個部分讓我覺得有點卡住或有挑戰？`,
-            `下次上課或回家後，我打算怎麼練習或改進？`
-          ]
-        : [
-            `這次「${subjectObj.name} · ${topicObj.name}」最重要的核心重點是什麼？`,
-            `在整理或觀察的過程中，我發現了什麼特別的地方？`,
-            `完成這份作業後，我有什麼心得或還想了解的問題？`
-          ];
-
-      dom.thinkingPromptsList.innerHTML = questions.map((q) => `<li>${escapeHtml(q)}</li>`).join('');
-      updateSummary();
-      refreshGeneratedPrompt();
-    }
-
-    function renderQuickChips() {
-      dom.quickIdeaChipsGroup.innerHTML = QUICK_CHIPS.map(
-        (chip) => `
-          <button
-            type="button"
-            data-chip="${escapeHtml(chip)}"
-            class="idea-chip px-2.5 py-1 rounded-full text-xs font-medium bg-stone-100 hover:bg-brand-600 text-stone-700 hover:text-white border border-stone-200 transition cursor-pointer"
-          >
-            + ${escapeHtml(chip)}
-          </button>
-        `
-      ).join('');
-
-      dom.quickIdeaChipsGroup.querySelectorAll('.idea-chip').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          const text = btn.getAttribute('data-chip') || '';
-          const cur = dom.promptNotesInput.value.trim();
-          dom.promptNotesInput.value = !cur ? `${text}，` : `${cur}，${text}，`;
-          dom.promptNotesInput.focus();
-          updateSummary();
-          refreshGeneratedPrompt();
-        });
-      });
-    }
-
-    function buildSuggestedFilename() {
-      const { subjectObj, topicObj } = getSelectedCurriculum();
-      const cls = dom.studentClass.value.trim() || '班級';
-      const seat = dom.studentSeatNo.value.trim() || '座號';
-      const name = dom.studentName.value.trim() || '姓名';
-      const title = dom.customTitleInput.value.trim() || topicObj.name;
-      return `${cls}_${seat}_${name}_${subjectObj.name}_${title}`
-        .replace(/[\\/:*?"<>|]/g, '')
-        .replace(/\s+/g, '_');
-    }
-
-    function buildGeminiPrompt() {
-      const { gradeObj, subjectObj, topicObj } = getSelectedCurriculum();
-      const customTitle = dom.customTitleInput.value.trim();
-      const notes = dom.promptNotesInput.value.trim();
-      const tone = dom.promptToneSelect.value;
-      const len = dom.promptLengthSelect.value;
-
-      return [
-        `你是一位熟悉台灣國小「${gradeObj.label}」課程的溫暖教學助教。請根據我親手寫的課堂重點，幫我整理成一篇結構清楚、語句通順的「${subjectObj.name} — ${topicObj.name}」作業草稿。`,
-        '',
-        `【課程資訊】`,
-        `- 年段：${gradeObj.label}`,
-        `- 科目：${subjectObj.name}`,
-        `- 作業類型：${topicObj.name}${customTitle ? `（單元：${customTitle}）` : ''}`,
-        '',
-        `【我親手寫的課堂想法（請務必保留我的原意，不要捏造沒發生的事）】`,
-        notes || '（尚未填寫，請先引導我填入課堂收穫與遇到的困難）',
-        '',
-        `【格式要求】`,
-        `1. 語氣：${tone}，用詞符合「${gradeObj.label}」學生的自然口吻。`,
-        `2. 字數：${len}，加上清楚的段落小標。`,
-        `3. 文末附上 2 點「交件前自我檢查提醒」，方便我檢查後存成檔案交到 Google Classroom。`
-      ].join('\n');
-    }
-
-    function refreshGeneratedPrompt() {
-      dom.generatedPromptTextarea.value = buildGeminiPrompt();
-    }
-
-    function updateSummary() {
-      const { gradeObj, subjectObj } = getSelectedCurriculum();
-      const cls = dom.studentClass.value.trim();
-      const seat = dom.studentSeatNo.value.trim();
-      const name = dom.studentName.value.trim();
-      const extracted = extractPureStudentWriting(dom.promptNotesInput.value);
-
-      dom.pureStudentCountBadge.textContent = `純自寫 ${extracted.pureChars} 字`;
-      dom.summaryStudent.textContent =
-        cls || seat || name ? `${cls || ''} ${seat || ''} ${name || ''}`.trim() : '尚未填寫';
-      dom.summaryGradeSubject.textContent = `${gradeObj.label} · ${subjectObj.name}`;
-      dom.summaryPureChars.textContent = `${extracted.pureChars} 字`;
-
-      const curNotes = dom.promptNotesInput.value.trim();
-      if (state.latestAiEvaluation && state.lastEvaluatedNotes === curNotes) {
-        dom.summaryAiScore.textContent = `${state.latestAiEvaluation.score} 分`;
-      } else {
-        dom.summaryAiScore.textContent = '送出時自動計分';
-      }
-
-      dom.suggestedFilenameText.textContent = buildSuggestedFilename();
-    }
-
-    function copyText(text, msg = '已複製到剪貼簿') {
-      if (!String(text || '').trim()) {
-        showToast('目前沒有可複製的內容', 'warning');
-        return;
-      }
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(text).then(() => showToast(msg, 'success'));
-      } else {
-        const ta = document.createElement('textarea');
-        ta.value = text;
-        document.body.appendChild(ta);
-        ta.select();
-        document.execCommand('copy');
-        document.body.removeChild(ta);
-        showToast(msg, 'success');
-      }
-    }
-
-    function buildDownloadDocumentText() {
-      const { gradeObj, subjectObj, topicObj } = getSelectedCurriculum();
-      const cls = dom.studentClass.value.trim() || '未填班級';
-      const seat = dom.studentSeatNo.value.trim() || '未填座號';
-      const name = dom.studentName.value.trim() || '未填姓名';
-      const title = dom.customTitleInput.value.trim() || `${subjectObj.name} ${topicObj.name}`;
-      const extracted = extractPureStudentWriting(dom.promptNotesInput.value);
-      const aiDraft = dom.contentTextarea.value.trim();
-
-      return [
-        title,
-        `年級：${gradeObj.label}｜科目：${subjectObj.name}｜類型：${topicObj.name}`,
-        `學生：${cls} ${seat} ${name}`,
-        `時間：${new Date().toLocaleString('zh-TW')}`,
-        '==================================================',
-        aiDraft ? aiDraft : `【我的課堂想法】\n${extracted.pureStudentText || extracted.rawNotes || '（尚未填寫）'}`,
-        aiDraft && extracted.pureStudentText
-          ? `\n--------------------------------------------------\n【附錄：學生原始自寫重點（評分基準）】\n${extracted.pureStudentText}`
-          : ''
-      ]
-        .filter(Boolean)
-        .join('\n\n');
-    }
-
-    function downloadFile(ext) {
-      const fname = buildSuggestedFilename();
-      const body = buildDownloadDocumentText();
-      if (ext === 'doc') {
-        const html = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="utf-8"></head><body style="font-family:'Noto Sans TC','Microsoft JhengHei',sans-serif;line-height:1.7;font-size:12pt;"><pre style="white-space:pre-wrap;font-family:inherit;">${escapeHtml(body)}</pre></body></html>`;
-        const blob = new Blob([html], { type: 'application/msword;charset=utf-8' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = `${fname}.doc`;
-        a.click();
-        URL.revokeObjectURL(url);
-        showToast(`已下載 ${fname}.doc`, 'success');
-      } else {
-        const blob = new Blob([`\uFEFF${body}`], { type: 'text/plain;charset=utf-8' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = `${fname}.txt`;
-        a.click();
-        URL.revokeObjectURL(url);
-        showToast(`已下載 ${fname}.txt`, 'success');
-      }
-    }
-
-    /**
-     * =========================================================================
-     * 7. 正式送出作業與紀錄管理
-     * =========================================================================
-     */
-    async function handleFormSubmit(e) {
-      e.preventDefault();
-      const studentClass = dom.studentClass.value.trim();
-      const studentSeatNo = dom.studentSeatNo.value.trim();
-      const studentName = dom.studentName.value.trim();
-      const rawNotes = dom.promptNotesInput.value.trim();
-      const aiDraft = dom.contentTextarea.value.trim();
-      const customTitle = dom.customTitleInput.value.trim();
-      const { gradeObj, subjectObj, topicObj } = getSelectedCurriculum();
-
-      if (!studentClass || !studentSeatNo || !studentName) {
-        showToast('請先在步驟 1 填妥班級、座號與姓名', 'warning');
-        dom.studentClass.focus();
-        return;
-      }
-
-      if (!rawNotes) {
-        showToast('請先在步驟 2 寫下你的課堂想法（這是唯一的評分基準）', 'warning');
-        dom.promptNotesInput.focus();
-        return;
-      }
-
-      saveStudentInfo();
-
-      let activeEval = state.latestAiEvaluation;
-      if (!activeEval || state.lastEvaluatedNotes !== rawNotes) {
-        activeEval = runOfflineEvaluation(rawNotes, subjectObj.name, topicObj.name);
-        state.latestAiEvaluation = activeEval;
-        state.lastEvaluatedNotes = rawNotes;
-        renderEvaluationBox(activeEval);
-        updateSummary();
-      }
-
-      const now = new Date();
-      const pad = (n) => String(n).padStart(2, '0');
-      const submittedAt = `${now.getFullYear()}/${pad(now.getMonth() + 1)}/${pad(now.getDate())} ${pad(now.getHours())}:${pad(now.getMinutes())}`;
-      const id = `SUB-${now.getFullYear()}${pad(now.getMonth() + 1)}${pad(now.getDate())}-${Math.floor(100 + Math.random() * 900)}`;
-
-      const record = {
-        id,
-        submittedAt,
-        gradeId: gradeObj.id,
-        gradeLabel: gradeObj.label,
-        subjectName: subjectObj.name,
-        topicName: topicObj.name,
-        customTitle,
-        studentClass,
-        studentSeatNo,
-        studentName,
-        studentRawNotes: rawNotes,
-        pureStudentText: activeEval.pureStudentText || '',
-        content: aiDraft,
-        aiScore: activeEval.score,
-        aiRating: activeEval.ratingLabel,
-        originalChars: activeEval.originalChars ?? 0,
-        aiSummary: activeEval.summary,
-        aiSuggestions: activeEval.suggestions || []
-      };
-
-      dom.submitAssignmentBtn.disabled = true;
-      dom.submitAssignmentBtn.textContent = '⏳ 正在同步成績至 GAS...';
-
-      state.records.unshift(record);
-      saveRecords();
-      state.latestReceipt = record;
-
-      let synced = false;
-      if (state.gasWebhookUrl) {
-        synced = await pushRecordsToGas([record], { silent: true });
-      }
-
-      dom.submitAssignmentBtn.disabled = false;
-      dom.submitAssignmentBtn.innerHTML = '<span>✓ 正式送出作業（同步成績至老師試算表）</span>';
-
-      dom.receiptCard.classList.remove('hidden');
-      dom.receiptContent.innerHTML = `
-        <p><strong>憑證編號：</strong>${escapeHtml(record.id)}（${escapeHtml(record.submittedAt)}）</p>
-        <p><strong>學生：</strong>${escapeHtml(record.studentClass)} ${escapeHtml(record.studentSeatNo)} ${escapeHtml(record.studentName)}</p>
-        <p><strong>科目主題：</strong>${escapeHtml(record.gradeLabel)} · ${escapeHtml(record.subjectName)} · ${escapeHtml(record.topicName)}</p>
-        <p><strong>原創評分：</strong><span class="font-extrabold text-brand-700">${escapeHtml(String(record.aiScore))} 分</span>（純自寫 ${escapeHtml(String(record.originalChars))} 字）｜${synced ? '<span class="text-emerald-800 font-bold">已寫入 GAS 試算表</span>' : '已存於本機'}</p>
-      `;
-
-      dom.recordsBadge.textContent = String(state.records.length);
-      renderRecordsList();
-      dom.receiptCard.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-
-      showToast(synced ? `送出成功！原創 ${record.aiScore} 分已同步至 GAS` : `已儲存於本機（${record.aiScore} 分）`, 'success');
-    }
-
-    function populateFilters() {
-      dom.filterGrade.innerHTML =
-        '<option value="ALL">全部年級區間</option>' +
-        CURRICULUM_DATA.map((g) => `<option value="${escapeHtml(g.id)}">${escapeHtml(g.label)}</option>`).join('');
-
-      const subjects = new Set();
-      CURRICULUM_DATA.forEach((g) => g.subjects.forEach((s) => subjects.add(s.name)));
-      dom.filterSubject.innerHTML =
-        '<option value="ALL">全部科目</option>' +
-        Array.from(subjects).map((s) => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join('');
-    }
-
-    function getFilteredRecords() {
-      const g = dom.filterGrade.value;
-      const s = dom.filterSubject.value;
-      const kw = dom.filterKeyword.value.trim().toLowerCase();
-      return state.records.filter((r) => {
-        if (g !== 'ALL' && r.gradeId !== g) return false;
-        if (s !== 'ALL' && r.subjectName !== s) return false;
-        if (kw) {
-          const hay = `${r.studentClass} ${r.studentSeatNo} ${r.studentName} ${r.subjectName} ${r.topicName} ${r.pureStudentText} ${r.studentRawNotes}`.toLowerCase();
-          if (!hay.includes(kw)) return false;
+        var btns = dom.quickIdeaChipsGroup.querySelectorAll('.idea-chip');
+        for (var i = 0; i < btns.length; i++) {
+          btns[i].addEventListener('click', function () {
+            var text = this.getAttribute('data-chip') || '';
+            var cur = dom.promptNotesInput.value.trim();
+            dom.promptNotesInput.value = !cur ? text + '，' : cur + '，' + text + '，';
+            dom.promptNotesInput.focus();
+            updateSummary();
+            refreshGeneratedPrompt();
+          });
         }
-        return true;
-      });
-    }
-
-    function renderRecordsList() {
-      const list = getFilteredRecords();
-      if (!list.length) {
-        dom.recordsList.innerHTML = `
-          <div class="rounded-xl border border-dashed border-stone-300 bg-stone-50 p-8 text-center text-xs sm:text-sm text-stone-500">
-            目前尚無已繳交的作業紀錄。
-          </div>
-        `;
-        return;
       }
 
-      dom.recordsList.innerHTML = list
-        .map(
-          (r) => `
-          <article class="rounded-xl border border-stone-200 bg-white p-4 space-y-2.5">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <div class="flex items-center gap-1.5 flex-wrap">
-                <span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-amber-100 text-brand-800">${escapeHtml(r.gradeLabel)} · ${escapeHtml(r.subjectName)}</span>
-                <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-stone-100 text-stone-700">${escapeHtml(r.topicName)}</span>
-                <span class="text-xs font-extrabold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-900">原創 ${escapeHtml(String(r.aiScore))} 分（自寫 ${escapeHtml(String(r.originalChars ?? 0))} 字）</span>
-              </div>
-              <span class="text-xs text-stone-400">${escapeHtml(r.submittedAt)}</span>
-            </div>
-            <div class="text-sm font-bold text-stone-900">
-              ${escapeHtml(r.studentClass)} ${escapeHtml(r.studentSeatNo)} ${escapeHtml(r.studentName)}
-              ${r.customTitle ? `<span class="text-stone-500 font-normal">｜${escapeHtml(r.customTitle)}</span>` : ''}
-            </div>
-            <div class="rounded-lg bg-amber-50/60 border border-amber-200/70 p-2.5 text-xs text-stone-700">
-              <span class="font-bold text-brand-800">★ 學生自寫原文：</span>${escapeHtml(r.pureStudentText || r.studentRawNotes || '')}
-            </div>
-            <div class="flex items-center justify-end gap-2 pt-1">
-              <button
-                type="button"
-                data-sync-id="${escapeHtml(r.id)}"
-                class="sync-one-btn px-3 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-xs font-semibold cursor-pointer"
-              >
-                ☁️ 重送 GAS
-              </button>
-              <button
-                type="button"
-                data-view-id="${escapeHtml(r.id)}"
-                class="view-one-btn px-3 py-1.5 rounded-lg bg-stone-100 hover:bg-stone-200 text-stone-800 text-xs font-semibold cursor-pointer"
-              >
-                檢視詳情
-              </button>
-            </div>
-          </article>
-        `
-        )
-        .join('');
-
-      dom.recordsList.querySelectorAll('.sync-one-btn').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          const found = state.records.find((x) => x.id === btn.getAttribute('data-sync-id'));
-          if (found) pushRecordsToGas([found]);
-        });
-      });
-
-      dom.recordsList.querySelectorAll('.view-one-btn').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          const found = state.records.find((x) => x.id === btn.getAttribute('data-view-id'));
-          if (found) openModal(found);
-        });
-      });
-    }
-
-    function openModal(r) {
-      dom.modalBadge.textContent = `${r.gradeLabel} · ${r.subjectName} · ${r.topicName}`;
-      dom.modalTitle.textContent = `${r.studentClass} ${r.studentSeatNo} ${r.studentName}`;
-      dom.modalBody.innerHTML = `
-        <div class="text-xs text-stone-500">憑證：${escapeHtml(r.id)}｜時間：${escapeHtml(r.submittedAt)}｜原創分數：<strong class="text-brand-700">${escapeHtml(String(r.aiScore))} 分</strong></div>
-        <div>
-          <div class="text-xs font-bold text-emerald-800 mb-1">★ 學生親手自寫內容（計分基準，共 ${escapeHtml(String(r.originalChars ?? 0))} 字）</div>
-          <div class="rounded-xl border border-emerald-200 bg-emerald-50/50 p-3.5 whitespace-pre-line text-stone-900 font-medium">${escapeHtml(r.pureStudentText || r.studentRawNotes)}</div>
-        </div>
-        ${
-          r.aiSummary
-            ? `<div class="rounded-xl bg-amber-50 border border-amber-200 p-3 text-xs">
-                <div class="font-bold text-brand-800 mb-0.5">評語摘要：</div>
-                <div>${escapeHtml(r.aiSummary)}</div>
-              </div>`
-            : ''
-        }
-        ${
-          r.content
-            ? `<div>
-                <div class="text-xs font-bold text-stone-500 mb-1">AI 擴寫草稿（不計入評分）</div>
-                <div class="rounded-xl border border-stone-200 bg-stone-50 p-3.5 whitespace-pre-line text-xs text-stone-600">${escapeHtml(r.content)}</div>
-              </div>`
-            : ''
-        }
-      `;
-      dom.detailModal.classList.remove('hidden');
-    }
-
-    function exportCsv() {
-      const list = getFilteredRecords();
-      if (!list.length) {
-        showToast('目前沒有可匯出的紀錄', 'warning');
-        return;
+      function buildSuggestedFilename() {
+        var sel = getSelectedCurriculum();
+        var cls = (dom.studentClass && dom.studentClass.value.trim()) || '班級';
+        var seat = (dom.studentSeatNo && dom.studentSeatNo.value.trim()) || '座號';
+        var name = (dom.studentName && dom.studentName.value.trim()) || '姓名';
+        var title = (dom.customTitleInput && dom.customTitleInput.value.trim()) || sel.topicObj.name;
+        return (cls + '_' + seat + '_' + name + '_' + sel.subjectObj.name + '_' + title)
+          .replace(/[\\/:*?"<>|]/g, '')
+          .replace(/\s+/g, '_');
       }
-      const headers = ['憑證編號', '繳交時間', '年級區間', '科目', '作業類型', '單元副標', '班級', '座號', '姓名', 'AI分數', '純自寫字數', '學生自寫原文', 'AI評語'];
-      const rows = list.map((r) => [
-        r.id,
-        r.submittedAt,
-        r.gradeLabel,
-        r.subjectName,
-        r.topicName,
-        r.customTitle || '',
-        r.studentClass,
-        r.studentSeatNo,
-        r.studentName,
-        r.aiScore ?? '',
-        r.originalChars ?? 0,
-        (r.pureStudentText || r.studentRawNotes || '').replace(/\r?\n/g, ' '),
-        (r.aiSummary || '').replace(/\r?\n/g, ' ')
-      ]);
-      const csv = '\uFEFF' + [headers, ...rows].map((row) => row.map((c) => `"${String(c).replace(/"/g, '""')}"`).join(',')).join('\n');
-      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `作業原創成績紀錄_${new Date().toISOString().slice(0, 10)}.csv`;
-      a.click();
-      URL.revokeObjectURL(url);
-    }
 
-    function switchTab(tab) {
-      const isSubmit = tab === 'submit';
-      dom.submitSection.classList.toggle('hidden', !isSubmit);
-      dom.recordsSection.classList.toggle('hidden', isSubmit);
-      dom.tabSubmitBtn.className = isSubmit
-        ? 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition bg-white text-brand-700 shadow-sm cursor-pointer'
-        : 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition text-stone-600 hover:text-stone-900 cursor-pointer';
-      dom.tabRecordsBtn.className = !isSubmit
-        ? 'flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition bg-white text-brand-700 shadow-sm cursor-pointer'
-        : 'flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition text-stone-600 hover:text-stone-900 cursor-pointer';
-      if (!isSubmit) renderRecordsList();
-    }
+      function buildGeminiPrompt() {
+        var sel = getSelectedCurriculum();
+        var customTitle = dom.customTitleInput ? dom.customTitleInput.value.trim() : '';
+        var notes = dom.promptNotesInput ? dom.promptNotesInput.value.trim() : '';
+        var tone = dom.promptToneSelect ? dom.promptToneSelect.value : '誠懇反思';
+        var len = dom.promptLengthSelect ? dom.promptLengthSelect.value : '約 350–500 字';
 
-    function updateGasUi() {
-      const hasUrl = Boolean((state.gasWebhookUrl || '').trim());
-      dom.gasStatusBadge.textContent = hasUrl ? 'GAS 已啟用' : '僅本機';
-      dom.submitCardGasBadge.textContent = hasUrl ? '☁️ GAS 成績同步已連線' : '本機儲存模式';
-    }
+        return [
+          '你是一位熟悉台灣國小「' + sel.gradeObj.label + '」課程的溫暖教學助教。請根據我親手寫的課堂重點，幫我整理成一篇結構清楚、語句通順的「' + sel.subjectObj.name + ' — ' + sel.topicObj.name + '」作業草稿。',
+          '',
+          '【課程資訊】',
+          '- 年段：' + sel.gradeObj.label,
+          '- 科目：' + sel.subjectObj.name,
+          '- 作業類型：' + sel.topicObj.name + (customTitle ? '（單元：' + customTitle + '）' : ''),
+          '',
+          '【我親手寫的課堂想法（請務必保留我的原意，不要捏造沒發生的事）】',
+          notes || '（尚未填寫，請先引導我填入課堂收穫與遇到的困難）',
+          '',
+          '【格式要求】',
+          '1. 語氣：' + tone + '，用詞符合「' + sel.gradeObj.label + '」學生的自然口吻。',
+          '2. 字數：' + len + '，加上清楚的段落小標。',
+          '3. 文末附上 2 點「交件前自我檢查提醒」，方便我檢查後存成檔案交到 Google Classroom。'
+        ].join('\n');
+      }
 
-    /**
-     * =========================================================================
-     * 8. 初始化與事件綁定
-     * =========================================================================
-     */
-    function init() {
-      state.records = loadRecords();
-      try {
-        const savedGas = localStorage.getItem(STORAGE_KEYS.GAS_URL);
-        state.gasWebhookUrl = savedGas !== null ? savedGas : DEFAULT_GAS_WEBHOOK_URL;
-        const savedKey = localStorage.getItem(STORAGE_KEYS.GEMINI_KEY);
-        if (savedKey) dom.geminiApiKeyInput.value = savedKey;
-      } catch {}
+      function refreshGeneratedPrompt() {
+        if (dom.generatedPromptTextarea) {
+          dom.generatedPromptTextarea.value = buildGeminiPrompt();
+        }
+      }
 
-      dom.gasWebhookUrlInput.value = state.gasWebhookUrl;
-      updateGasUi();
+      function updateSummary() {
+        var sel = getSelectedCurriculum();
+        var cls = dom.studentClass ? dom.studentClass.value.trim() : '';
+        var seat = dom.studentSeatNo ? dom.studentSeatNo.value.trim() : '';
+        var name = dom.studentName ? dom.studentName.value.trim() : '';
+        var rawNotes = dom.promptNotesInput ? dom.promptNotesInput.value : '';
+        var extracted = extractPureStudentWriting(rawNotes);
 
-      const student = loadStudentInfo();
-      if (student.className) dom.studentClass.value = student.className;
-      if (student.seatNo) dom.studentSeatNo.value = student.seatNo;
-      if (student.name) dom.studentName.value = student.name;
+        if (dom.pureStudentCountBadge) dom.pureStudentCountBadge.textContent = '純自寫 ' + extracted.pureChars + ' 字';
+        if (dom.summaryStudent) {
+          dom.summaryStudent.textContent = (cls || seat || name) ? (cls + ' ' + seat + ' ' + name).trim() : '尚未填寫';
+        }
+        if (dom.summaryGradeSubject) {
+          dom.summaryGradeSubject.textContent = sel.gradeObj.label + ' · ' + sel.subjectObj.name;
+        }
+        if (dom.summaryPureChars) dom.summaryPureChars.textContent = extracted.pureChars + ' 字';
 
-      initGradeSelect();
-      populateSubjects();
-      populateFilters();
-      renderQuickChips();
-      dom.recordsBadge.textContent = String(state.records.length);
+        if (dom.summaryAiScore) {
+          if (state.latestAiEvaluation && state.lastEvaluatedNotes === rawNotes.trim()) {
+            dom.summaryAiScore.textContent = state.latestAiEvaluation.score + ' 分';
+          } else {
+            dom.summaryAiScore.textContent = '送出時自動計分';
+          }
+        }
 
-      // 事件綁定
-      dom.tabSubmitBtn.addEventListener('click', () => switchTab('submit'));
-      dom.tabRecordsBtn.addEventListener('click', () => switchTab('records'));
-      dom.viewInRecordsBtn.addEventListener('click', () => switchTab('records'));
+        if (dom.suggestedFilenameText) {
+          dom.suggestedFilenameText.textContent = buildSuggestedFilename();
+        }
+      }
 
-      dom.gradeSelect.addEventListener('change', populateSubjects);
-      dom.subjectSelect.addEventListener('change', populateTopics);
-      dom.topicSelect.addEventListener('change', onTopicChanged);
-
-      [dom.studentClass, dom.studentSeatNo, dom.studentName, dom.customTitleInput].forEach((el) => {
-        el.addEventListener('input', () => {
-          updateSummary();
-          refreshGeneratedPrompt();
-        });
-      });
-
-      dom.promptNotesInput.addEventListener('input', () => {
-        updateSummary();
-        refreshGeneratedPrompt();
-      });
-
-      [dom.promptToneSelect, dom.promptLengthSelect].forEach((el) => {
-        el.addEventListener('change', refreshGeneratedPrompt);
-      });
-
-      dom.clearPromptNotesBtn.addEventListener('click', () => {
-        dom.promptNotesInput.value = '';
-        dom.aiEvaluationResult.classList.add('hidden');
-        updateSummary();
-        refreshGeneratedPrompt();
-      });
-
-      dom.evaluateAiBtn.addEventListener('click', handleAiEvaluate);
-
-      dom.copyPromptBtn.addEventListener('click', () => {
-        copyText(dom.generatedPromptTextarea.value, '已複製 Prompt 指令！');
-      });
-
-      dom.copyAndGoGeminiBtn.addEventListener('click', () => {
-        copyText(dom.generatedPromptTextarea.value, '已複製 Prompt，正在開啟 Gemini...');
-        dom.copyStatusBadge.textContent = '✓ 已複製指令！請在 Gemini 視窗貼上（Ctrl+V）';
-        window.open('https://gemini.google.com/app', '_blank', 'noopener,noreferrer');
-      });
-
-      dom.copyFormatCmdBtn.addEventListener('click', () => {
-        copyText(FORMAT_FOR_FILE_COMMAND, '已複製「純存檔格式」指令，可貼到 Gemini 整理版面');
-      });
-
-      dom.copyFilenameBtn.addEventListener('click', () => {
-        copyText(buildSuggestedFilename(), '已複製建議檔名');
-      });
-
-      dom.downloadDocBtn.addEventListener('click', () => downloadFile('doc'));
-      dom.downloadTxtBtn.addEventListener('click', () => downloadFile('txt'));
-
-      dom.resetFormBtn.addEventListener('click', () => {
-        dom.customTitleInput.value = '';
-        dom.promptNotesInput.value = '';
-        dom.contentTextarea.value = '';
-        dom.aiEvaluationResult.classList.add('hidden');
-        dom.receiptCard.classList.add('hidden');
-        state.latestAiEvaluation = null;
-        state.lastEvaluatedNotes = null;
-        updateSummary();
-        refreshGeneratedPrompt();
-        showToast('已清空本次作業內容', 'info');
-      });
-
-      dom.assignmentForm.addEventListener('submit', handleFormSubmit);
-
-      dom.copyReceiptBtn.addEventListener('click', () => {
-        const r = state.latestReceipt;
-        if (!r) return;
-        copyText(
-          `【交作業憑證】${r.id}\n學生：${r.studentClass} ${r.studentSeatNo} ${r.studentName}\n科目：${r.gradeLabel} ${r.subjectName}（${r.topicName}）\n原創分數：${r.aiScore} 分（自寫 ${r.originalChars} 字）`,
-          '已複製憑證文字'
-        );
-      });
-
-      dom.saveGasUrlBtn.addEventListener('click', () => {
-        state.gasWebhookUrl = dom.gasWebhookUrlInput.value.trim();
-        try {
-          localStorage.setItem(STORAGE_KEYS.GAS_URL, state.gasWebhookUrl);
-        } catch {}
-        updateGasUi();
-        showToast('已儲存 GAS 網址', 'success');
-      });
-
-      dom.resetDefaultGasBtn.addEventListener('click', () => {
-        state.gasWebhookUrl = DEFAULT_GAS_WEBHOOK_URL;
-        dom.gasWebhookUrlInput.value = DEFAULT_GAS_WEBHOOK_URL;
-        try {
-          localStorage.setItem(STORAGE_KEYS.GAS_URL, DEFAULT_GAS_WEBHOOK_URL);
-        } catch {}
-        updateGasUi();
-        showToast('已還原預設 GAS 網址', 'info');
-      });
-
-      dom.toggleGasSnippetBtn.addEventListener('click', () => {
-        dom.gasSnippetBox.classList.toggle('hidden');
-      });
-
-      dom.copyGasSnippetBtn.addEventListener('click', () => {
-        copyText(dom.gasSnippetCode.textContent, '已複製 GAS 程式碼');
-      });
-
-      dom.syncAllToGasBtn.addEventListener('click', () => {
-        if (!state.records.length) {
-          showToast('目前沒有可同步的紀錄', 'warning');
+      function copyText(text, msg) {
+        if (!String(text || '').trim()) {
+          showToast('目前沒有可複製的內容', 'warning');
           return;
         }
-        pushRecordsToGas(state.records);
-      });
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(function () {
+            showToast(msg || '已複製到剪貼簿', 'success');
+          });
+        } else {
+          var ta = document.createElement('textarea');
+          ta.value = text;
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          document.body.removeChild(ta);
+          showToast(msg || '已複製到剪貼簿', 'success');
+        }
+      }
 
-      dom.exportCsvBtn.addEventListener('click', exportCsv);
-      dom.filterGrade.addEventListener('change', renderRecordsList);
-      dom.filterSubject.addEventListener('change', renderRecordsList);
-      dom.filterKeyword.addEventListener('input', renderRecordsList);
+      function downloadFile(ext) {
+        var sel = getSelectedCurriculum();
+        var cls = (dom.studentClass && dom.studentClass.value.trim()) || '未填班級';
+        var seat = (dom.studentSeatNo && dom.studentSeatNo.value.trim()) || '未填座號';
+        var name = (dom.studentName && dom.studentName.value.trim()) || '未填姓名';
+        var title = (dom.customTitleInput && dom.customTitleInput.value.trim()) || (sel.subjectObj.name + ' ' + sel.topicObj.name);
+        var extracted = extractPureStudentWriting(dom.promptNotesInput ? dom.promptNotesInput.value : '');
+        var aiDraft = dom.contentTextarea ? dom.contentTextarea.value.trim() : '';
 
-      dom.closeModalBtn.addEventListener('click', () => dom.detailModal.classList.add('hidden'));
-      dom.closeModalFooterBtn.addEventListener('click', () => dom.detailModal.classList.add('hidden'));
-      dom.detailModal.addEventListener('click', (e) => {
-        if (e.target === dom.detailModal) dom.detailModal.classList.add('hidden');
-      });
+        var body = [
+          title,
+          '年級：' + sel.gradeObj.label + '｜科目：' + sel.subjectObj.name + '｜類型：' + sel.topicObj.name,
+          '學生：' + cls + ' ' + seat + ' ' + name,
+          '時間：' + new Date().toLocaleString('zh-TW'),
+          '==================================================',
+          aiDraft ? aiDraft : ('【我的課堂想法】\n' + (extracted.pureStudentText || extracted.rawNotes || '（尚未填寫）')),
+          (aiDraft && extracted.pureStudentText)
+            ? ('\n--------------------------------------------------\n【附錄：學生原始自寫重點（評分基準）】\n' + extracted.pureStudentText)
+            : ''
+        ].filter(Boolean).join('\n\n');
 
-      updateSummary();
-      refreshGeneratedPrompt();
-    }
+        var fname = buildSuggestedFilename();
+        if (ext === 'doc') {
+          var html = '<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="utf-8"></head><body style="font-family:\'Noto Sans TC\',\'Microsoft JhengHei\',sans-serif;line-height:1.7;font-size:12pt;"><pre style="white-space:pre-wrap;font-family:inherit;">' + escapeHtml(body) + '</pre></body></html>';
+          var blob = new Blob([html], { type: 'application/msword;charset=utf-8' });
+          var url = URL.createObjectURL(blob);
+          var a = document.createElement('a');
+          a.href = url;
+          a.download = fname + '.doc';
+          a.click();
+          URL.revokeObjectURL(url);
+          showToast('已下載 ' + fname + '.doc', 'success');
+        } else {
+          var blobTxt = new Blob(['\uFEFF' + body], { type: 'text/plain;charset=utf-8' });
+          var urlTxt = URL.createObjectURL(blobTxt);
+          var aTxt = document.createElement('a');
+          aTxt.href = urlTxt;
+          aTxt.download = fname + '.txt';
+          aTxt.click();
+          URL.revokeObjectURL(urlTxt);
+          showToast('已下載 ' + fname + '.txt', 'success');
+        }
+      }
 
-    window.addEventListener('DOMContentLoaded', init);
+      function saveRecords() {
+        try { localStorage.setItem(STORAGE_KEYS.RECORDS, JSON.stringify(state.records)); } catch (e) {}
+      }
+
+      function saveStudentInfo() {
+        try {
+          localStorage.setItem(
+            STORAGE_KEYS.STUDENT,
+            JSON.stringify({
+              name: dom.studentName.value.trim(),
+              className: dom.studentClass.value.trim(),
+              seatNo: dom.studentSeatNo.value.trim()
+            })
+          );
+        } catch (e) {}
+      }
+
+      async function handleFormSubmit(e) {
+        e.preventDefault();
+        var studentClass = dom.studentClass.value.trim();
+        var studentSeatNo = dom.studentSeatNo.value.trim();
+        var studentName = dom.studentName.value.trim();
+        var rawNotes = dom.promptNotesInput.value.trim();
+        var aiDraft = dom.contentTextarea.value.trim();
+        var customTitle = dom.customTitleInput.value.trim();
+        var sel = getSelectedCurriculum();
+
+        if (!studentClass || !studentSeatNo || !studentName) {
+          showToast('請先在步驟 1 填妥班級、座號與姓名', 'warning');
+          dom.studentClass.focus();
+          return;
+        }
+        if (!rawNotes) {
+          showToast('請先在步驟 2 寫下你的課堂想法（這是唯一的評分基準）', 'warning');
+          dom.promptNotesInput.focus();
+          return;
+        }
+
+        saveStudentInfo();
+
+        var activeEval = state.latestAiEvaluation;
+        if (!activeEval || state.lastEvaluatedNotes !== rawNotes) {
+          activeEval = runOfflineEvaluation(rawNotes, sel.subjectObj.name);
+          state.latestAiEvaluation = activeEval;
+          state.lastEvaluatedNotes = rawNotes;
+          renderEvaluationBox(activeEval);
+          updateSummary();
+        }
+
+        var now = new Date();
+        var pad = function (n) { return String(n).padStart(2, '0'); };
+        var submittedAt = now.getFullYear() + '/' + pad(now.getMonth() + 1) + '/' + pad(now.getDate()) + ' ' + pad(now.getHours()) + ':' + pad(now.getMinutes());
+        var id = 'SUB-' + now.getFullYear() + pad(now.getMonth() + 1) + pad(now.getDate()) + '-' + Math.floor(100 + Math.random() * 900);
+
+        var record = {
+          id: id,
+          submittedAt: submittedAt,
+          gradeId: sel.gradeObj.id,
+          gradeLabel: sel.gradeObj.label,
+          subjectName: sel.subjectObj.name,
+          topicName: sel.topicObj.name,
+          customTitle: customTitle,
+          studentClass: studentClass,
+          studentSeatNo: studentSeatNo,
+          studentName: studentName,
+          studentRawNotes: rawNotes,
+          pureStudentText: activeEval.pureStudentText || '',
+          content: aiDraft,
+          aiScore: activeEval.score,
+          aiRating: activeEval.ratingLabel,
+          originalChars: activeEval.originalChars || 0,
+          aiSummary: activeEval.summary,
+          aiSuggestions: activeEval.suggestions || []
+        };
+
+        dom.submitAssignmentBtn.disabled = true;
+        dom.submitAssignmentBtn.textContent = '⏳ 正在同步成績至 GAS...';
+
+        state.records.unshift(record);
+        saveRecords();
+        state.latestReceipt = record;
+
+        var synced = false;
+        if (state.gasWebhookUrl) {
+          synced = await pushRecordsToGas([record], true);
+        }
+
+        dom.submitAssignmentBtn.disabled = false;
+        dom.submitAssignmentBtn.innerHTML = '<span>✓ 正式送出作業（同步成績至老師試算表）</span>';
+
+        dom.receiptCard.classList.remove('hidden');
+        dom.receiptContent.innerHTML =
+          '<p><strong>憑證編號：</strong>' + escapeHtml(record.id) + '（' + escapeHtml(record.submittedAt) + '）</p>' +
+          '<p><strong>學生：</strong>' + escapeHtml(record.studentClass) + ' ' + escapeHtml(record.studentSeatNo) + ' ' + escapeHtml(record.studentName) + '</p>' +
+          '<p><strong>科目主題：</strong>' + escapeHtml(record.gradeLabel) + ' · ' + escapeHtml(record.subjectName) + ' · ' + escapeHtml(record.topicName) + '</p>' +
+          '<p><strong>原創評分：</strong><span class="font-extrabold text-brand-700">' + escapeHtml(record.aiScore) + ' 分</span>（純自寫 ' + escapeHtml(record.originalChars) + ' 字）｜' + (synced ? '<span class="text-emerald-800 font-bold">已寫入 GAS 試算表</span>' : '已存於本機') + '</p>';
+
+        dom.recordsBadge.textContent = String(state.records.length);
+        renderRecordsList();
+        dom.receiptCard.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+
+        showToast(synced ? ('送出成功！原創 ' + record.aiScore + ' 分已同步至 GAS') : ('已儲存於本機（' + record.aiScore + ' 分）'), 'success');
+      }
+
+      function getFilteredRecords() {
+        var g = dom.filterGrade ? dom.filterGrade.value : 'ALL';
+        var s = dom.filterSubject ? dom.filterSubject.value : 'ALL';
+        var kw = dom.filterKeyword ? dom.filterKeyword.value.trim().toLowerCase() : '';
+        return state.records.filter(function (r) {
+          if (g !== 'ALL' && r.gradeId !== g) return false;
+          if (s !== 'ALL' && r.subjectName !== s) return false;
+          if (kw) {
+            var hay = (r.studentClass + ' ' + r.studentSeatNo + ' ' + r.studentName + ' ' + r.subjectName + ' ' + r.topicName + ' ' + (r.pureStudentText || '') + ' ' + (r.studentRawNotes || '')).toLowerCase();
+            if (hay.indexOf(kw) === -1) return false;
+          }
+          return true;
+        });
+      }
+
+      function renderRecordsList() {
+        if (!dom.recordsList) return;
+        var list = getFilteredRecords();
+        if (!list.length) {
+          dom.recordsList.innerHTML = '<div class="rounded-xl border border-dashed border-stone-300 bg-stone-50 p-8 text-center text-xs sm:text-sm text-stone-500">目前尚無已繳交的作業紀錄。</div>';
+          return;
+        }
+
+        dom.recordsList.innerHTML = list.map(function (r) {
+          return (
+            '<article class="rounded-xl border border-stone-200 bg-white p-4 space-y-2.5">' +
+              '<div class="flex flex-wrap items-center justify-between gap-2">' +
+                '<div class="flex items-center gap-1.5 flex-wrap">' +
+                  '<span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-amber-100 text-brand-800">' + escapeHtml(r.gradeLabel) + ' · ' + escapeHtml(r.subjectName) + '</span>' +
+                  '<span class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-stone-100 text-stone-700">' + escapeHtml(r.topicName) + '</span>' +
+                  '<span class="text-xs font-extrabold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-900">原創 ' + escapeHtml(r.aiScore) + ' 分（自寫 ' + escapeHtml(r.originalChars || 0) + ' 字）</span>' +
+                '</div>' +
+                '<span class="text-xs text-stone-400">' + escapeHtml(r.submittedAt) + '</span>' +
+              '</div>' +
+              '<div class="text-sm font-bold text-stone-900">' +
+                escapeHtml(r.studentClass) + ' ' + escapeHtml(r.studentSeatNo) + ' ' + escapeHtml(r.studentName) +
+                (r.customTitle ? '<span class="text-stone-500 font-normal">｜' + escapeHtml(r.customTitle) + '</span>' : '') +
+              '</div>' +
+              '<div class="rounded-lg bg-amber-50/60 border border-amber-200/70 p-2.5 text-xs text-stone-700">' +
+                '<span class="font-bold text-brand-800">★ 學生自寫原文：</span>' + escapeHtml(r.pureStudentText || r.studentRawNotes || '') +
+              '</div>' +
+              '<div class="flex items-center justify-end gap-2 pt-1">' +
+                '<button type="button" data-sync-id="' + escapeHtml(r.id) + '" class="sync-one-btn px-3 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-xs font-semibold cursor-pointer">☁️ 重送 GAS</button>' +
+                '<button type="button" data-view-id="' + escapeHtml(r.id) + '" class="view-one-btn px-3 py-1.5 rounded-lg bg-stone-100 hover:bg-stone-200 text-stone-800 text-xs font-semibold cursor-pointer">檢視詳情</button>' +
+              '</div>' +
+            '</article>'
+          );
+        }).join('');
+
+        var syncBtns = dom.recordsList.querySelectorAll('.sync-one-btn');
+        for (var i = 0; i < syncBtns.length; i++) {
+          syncBtns[i].addEventListener('click', function () {
+            var id = this.getAttribute('data-sync-id');
+            var found = state.records.find(function (x) { return x.id === id; });
+            if (found) pushRecordsToGas([found], false);
+          });
+        }
+
+        var viewBtns = dom.recordsList.querySelectorAll('.view-one-btn');
+        for (var j = 0; j < viewBtns.length; j++) {
+          viewBtns[j].addEventListener('click', function () {
+            var id = this.getAttribute('data-view-id');
+            var found = state.records.find(function (x) { return x.id === id; });
+            if (found) openModal(found);
+          });
+        }
+      }
+
+      function openModal(r) {
+        dom.modalBadge.textContent = r.gradeLabel + ' · ' + r.subjectName + ' · ' + r.topicName;
+        dom.modalTitle.textContent = r.studentClass + ' ' + r.studentSeatNo + ' ' + r.studentName;
+        dom.modalBody.innerHTML =
+          '<div class="text-xs text-stone-500">憑證：' + escapeHtml(r.id) + '｜時間：' + escapeHtml(r.submittedAt) + '｜原創分數：<strong class="text-brand-700">' + escapeHtml(r.aiScore) + ' 分</strong></div>' +
+          '<div>' +
+            '<div class="text-xs font-bold text-emerald-800 mb-1">★ 學生親手自寫內容（計分基準，共 ' + escapeHtml(r.originalChars || 0) + ' 字）</div>' +
+            '<div class="rounded-xl border border-emerald-200 bg-emerald-50/50 p-3.5 whitespace-pre-line text-stone-900 font-medium">' + escapeHtml(r.pureStudentText || r.studentRawNotes) + '</div>' +
+          '</div>' +
+          (r.aiSummary ? '<div class="rounded-xl bg-amber-50 border border-amber-200 p-3 text-xs"><div class="font-bold text-brand-800 mb-0.5">評語摘要：</div><div>' + escapeHtml(r.aiSummary) + '</div></div>' : '') +
+          (r.content ? '<div><div class="text-xs font-bold text-stone-500 mb-1">AI 擴寫草稿（不計入評分）</div><div class="rounded-xl border border-stone-200 bg-stone-50 p-3.5 whitespace-pre-line text-xs text-stone-600">' + escapeHtml(r.content) + '</div></div>' : '');
+        dom.detailModal.classList.remove('hidden');
+      }
+
+      function exportCsv() {
+        var list = getFilteredRecords();
+        if (!list.length) {
+          showToast('目前沒有可匯出的紀錄', 'warning');
+          return;
+        }
+        var headers = ['憑證編號', '繳交時間', '年級區間', '科目', '作業類型', '單元副標', '班級', '座號', '姓名', 'AI分數', '純自寫字數', '學生自寫原文', 'AI評語'];
+        var rows = list.map(function (r) {
+          return [
+            r.id, r.submittedAt, r.gradeLabel, r.subjectName, r.topicName, r.customTitle || '',
+            r.studentClass, r.studentSeatNo, r.studentName, r.aiScore != null ? r.aiScore : '',
+            r.originalChars || 0,
+            (r.pureStudentText || r.studentRawNotes || '').replace(/\r?\n/g, ' '),
+            (r.aiSummary || '').replace(/\r?\n/g, ' ')
+          ];
+        });
+        var all = [headers].concat(rows);
+        var csv = '\uFEFF' + all.map(function (row) {
+          return row.map(function (c) { return '"' + String(c).replace(/"/g, '""') + '"'; }).join(',');
+        }).join('\n');
+        var blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement('a');
+        a.href = url;
+        a.download = '作業原創成績紀錄_' + new Date().toISOString().slice(0, 10) + '.csv';
+        a.click();
+        URL.revokeObjectURL(url);
+      }
+
+      function switchTab(tab) {
+        var isSubmit = tab === 'submit';
+        dom.submitSection.classList.toggle('hidden', !isSubmit);
+        dom.recordsSection.classList.toggle('hidden', isSubmit);
+        dom.tabSubmitBtn.className = isSubmit
+          ? 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition bg-white text-brand-700 shadow-sm cursor-pointer'
+          : 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition text-stone-600 hover:text-stone-900 cursor-pointer';
+        dom.tabRecordsBtn.className = !isSubmit
+          ? 'flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition bg-white text-brand-700 shadow-sm cursor-pointer'
+          : 'flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition text-stone-600 hover:text-stone-900 cursor-pointer';
+        if (!isSubmit) renderRecordsList();
+      }
+
+      function updateGasUi() {
+        var hasUrl = Boolean((state.gasWebhookUrl || '').trim());
+        if (dom.gasStatusBadge) dom.gasStatusBadge.textContent = hasUrl ? 'GAS 已啟用' : '僅本機';
+        if (dom.submitCardGasBadge) dom.submitCardGasBadge.textContent = hasUrl ? '☁️ GAS 成績同步已連線' : '本機儲存模式';
+      }
+
+      function init() {
+        cacheDom();
+
+        try {
+          var rawRec = localStorage.getItem(STORAGE_KEYS.RECORDS);
+          var parsedRec = rawRec ? JSON.parse(rawRec) : [];
+          state.records = Array.isArray(parsedRec) ? parsedRec : [];
+
+          var savedGas = localStorage.getItem(STORAGE_KEYS.GAS_URL);
+          state.gasWebhookUrl = savedGas !== null ? savedGas : DEFAULT_GAS_WEBHOOK_URL;
+
+          var savedKey = localStorage.getItem(STORAGE_KEYS.GEMINI_KEY);
+          if (savedKey && dom.geminiApiKeyInput) dom.geminiApiKeyInput.value = savedKey;
+
+          var rawStu = localStorage.getItem(STORAGE_KEYS.STUDENT);
+          var stu = rawStu ? JSON.parse(rawStu) : null;
+          if (stu) {
+            if (stu.className && dom.studentClass) dom.studentClass.value = stu.className;
+            if (stu.seatNo && dom.studentSeatNo) dom.studentSeatNo.value = stu.seatNo;
+            if (stu.name && dom.studentName) dom.studentName.value = stu.name;
+          }
+        } catch (e) {}
+
+        if (dom.gasWebhookUrlInput) dom.gasWebhookUrlInput.value = state.gasWebhookUrl;
+        updateGasUi();
+
+        initGradeSelect();
+        populateSubjects();
+        renderQuickChips();
+        if (dom.recordsBadge) dom.recordsBadge.textContent = String(state.records.length);
+
+        /* 事件綁定 */
+        dom.tabSubmitBtn.addEventListener('click', function () { switchTab('submit'); });
+        dom.tabRecordsBtn.addEventListener('click', function () { switchTab('records'); });
+        dom.viewInRecordsBtn.addEventListener('click', function () { switchTab('records'); });
+
+        dom.gradeSelect.addEventListener('change', populateSubjects);
+        dom.subjectSelect.addEventListener('change', populateTopics);
+        dom.topicSelect.addEventListener('change', onTopicChanged);
+
+        [dom.studentClass, dom.studentSeatNo, dom.studentName, dom.customTitleInput, dom.promptNotesInput].forEach(function (el) {
+          if (!el) return;
+          el.addEventListener('input', function () {
+            updateSummary();
+            refreshGeneratedPrompt();
+          });
+        });
+
+        [dom.promptToneSelect, dom.promptLengthSelect].forEach(function (el) {
+          if (!el) return;
+          el.addEventListener('change', refreshGeneratedPrompt);
+        });
+
+        dom.clearPromptNotesBtn.addEventListener('click', function () {
+          dom.promptNotesInput.value = '';
+          dom.aiEvaluationResult.classList.add('hidden');
+          updateSummary();
+          refreshGeneratedPrompt();
+        });
+
+        dom.evaluateAiBtn.addEventListener('click', handleAiEvaluate);
+
+        dom.copyPromptBtn.addEventListener('click', function () {
+          copyText(dom.generatedPromptTextarea.value, '已複製 Prompt 指令！');
+        });
+
+        dom.copyAndGoGeminiBtn.addEventListener('click', function () {
+          copyText(dom.generatedPromptTextarea.value, '已複製 Prompt，正在開啟 Gemini...');
+          dom.copyStatusBadge.textContent = '✓ 已複製指令！請在 Gemini 視窗貼上（Ctrl+V）';
+          window.open('https://gemini.google.com/app', '_blank', 'noopener,noreferrer');
+        });
+
+        dom.copyFormatCmdBtn.addEventListener('click', function () {
+          copyText(FORMAT_FOR_FILE_COMMAND, '已複製「純存檔格式」指令，可貼到 Gemini 整理版面');
+        });
+
+        dom.copyFilenameBtn.addEventListener('click', function () {
+          copyText(buildSuggestedFilename(), '已複製建議檔名');
+        });
+
+        dom.downloadDocBtn.addEventListener('click', function () { downloadFile('doc'); });
+        dom.downloadTxtBtn.addEventListener('click', function () { downloadFile('txt'); });
+
+        dom.resetFormBtn.addEventListener('click', function () {
+          dom.customTitleInput.value = '';
+          dom.promptNotesInput.value = '';
+          dom.contentTextarea.value = '';
+          dom.aiEvaluationResult.classList.add('hidden');
+          dom.receiptCard.classList.add('hidden');
+          state.latestAiEvaluation = null;
+          state.lastEvaluatedNotes = null;
+          updateSummary();
+          refreshGeneratedPrompt();
+          showToast('已清空本次作業內容', 'info');
+        });
+
+        dom.assignmentForm.addEventListener('submit', handleFormSubmit);
+
+        dom.copyReceiptBtn.addEventListener('click', function () {
+          var r = state.latestReceipt;
+          if (!r) return;
+          copyText(
+            '【交作業憑證】' + r.id + '\n學生：' + r.studentClass + ' ' + r.studentSeatNo + ' ' + r.studentName + '\n科目：' + r.gradeLabel + ' ' + r.subjectName + '（' + r.topicName + '）\n原創分數：' + r.aiScore + ' 分（自寫 ' + r.originalChars + ' 字）',
+            '已複製憑證文字'
+          );
+        });
+
+        dom.saveGasUrlBtn.addEventListener('click', function () {
+          state.gasWebhookUrl = dom.gasWebhookUrlInput.value.trim();
+          try { localStorage.setItem(STORAGE_KEYS.GAS_URL, state.gasWebhookUrl); } catch (e) {}
+          updateGasUi();
+          showToast('已儲存 GAS 網址', 'success');
+        });
+
+        dom.resetDefaultGasBtn.addEventListener('click', function () {
+          state.gasWebhookUrl = DEFAULT_GAS_WEBHOOK_URL;
+          dom.gasWebhookUrlInput.value = DEFAULT_GAS_WEBHOOK_URL;
+          try { localStorage.setItem(STORAGE_KEYS.GAS_URL, DEFAULT_GAS_WEBHOOK_URL); } catch (e) {}
+          updateGasUi();
+          showToast('已還原預設 GAS 網址', 'info');
+        });
+
+        dom.toggleGasSnippetBtn.addEventListener('click', function () {
+          dom.gasSnippetBox.classList.toggle('hidden');
+        });
+
+        dom.copyGasSnippetBtn.addEventListener('click', function () {
+          copyText(dom.gasSnippetCode.textContent, '已複製 GAS 程式碼');
+        });
+
+        dom.syncAllToGasBtn.addEventListener('click', function () {
+          if (!state.records.length) {
+            showToast('目前沒有可同步的紀錄', 'warning');
+            return;
+          }
+          pushRecordsToGas(state.records, false);
+        });
+
+        dom.exportCsvBtn.addEventListener('click', exportCsv);
+        dom.filterGrade.addEventListener('change', renderRecordsList);
+        dom.filterSubject.addEventListener('change', renderRecordsList);
+        dom.filterKeyword.addEventListener('input', renderRecordsList);
+
+        dom.closeModalBtn.addEventListener('click', function () { dom.detailModal.classList.add('hidden'); });
+        dom.closeModalFooterBtn.addEventListener('click', function () { dom.detailModal.classList.add('hidden'); });
+        dom.detailModal.addEventListener('click', function (e) {
+          if (e.target === dom.detailModal) dom.detailModal.classList.add('hidden');
+        });
+
+        updateSummary();
+        refreshGeneratedPrompt();
+      }
+
+      /* 雙重保險啟動：不論一般網頁、GAS iframe 或 Google Sites 嵌入皆能立即初始化 */
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', init);
+      } else {
+        init();
+      }
+    })();
   </script>
 </body>
 </html>
